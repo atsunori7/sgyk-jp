@@ -33,7 +33,13 @@ images/        ロゴ（logo.png / logo-name.png）、サイトのアイコン�
                SOLUTION（solution-1 / 2.jpg）、ACCESS（office.jpg）、about.html 上部（bashamichi-1〜3.jpg）
 images/works/  物件の写真（<slug>-1.jpg 〜 <slug>-5.jpg）
 images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数枚なら slug-1.jpg, slug-2.jpg）
+keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
 ```
+
+- `keisoku/` は依頼者から受け取った keisoku.zip（元写真フォルダにある）を展開して、そのまま置いたもの（2026-12-17）。
+  **中身は変えない**（依頼者の指示）。JavaScript で動くが、「HTML と CSS だけ」の決まりはこのフォルダには当てはめない。
+  ヘッダー・フッターの共通 HTML、`?v=` の付け替え、sitemap.xml・llms.txt への追加の対象にもしない（index.html は noindex）。
+  更新するときは、新しい zip の中身で丸ごと置き換える。
 
 - ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / CONTACT の5項目。
   HOUSING WORKS（住宅の実績）は依頼者の指示でサイトから外した（一覧・メニュー・詳細ページ house-o/s/m/t・写真をすべて削除。
