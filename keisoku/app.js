@@ -326,12 +326,22 @@ let shotB=null,dl=null;
 $('img').onclick=async()=>{if(!D)return;const k=Math.max(2,2400/Math.max(W,H)),c=document.createElement('canvas');c.width=W*k;c.height=(H+34+ms.filter(m=>m.k==='sum').length*22)*k;const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);const h0=hov;hov=null;x.save();x.beginPath();x.rect(0,0,W,H);x.clip();const v0={...V};let pc=null;if(D.pdf){toast('画像を作っています…',60000);try{pc=await D.part(v0,W,H,k,hid,1)}catch(e){console.error(e)}$('toast').hidden=true}scene(x,V,W,H);if(pc){x.save();x.beginPath();x.rect(sx(0),sy(0),D.w*V.k,D.h*V.k);x.clip();x.drawImage(pc,0,0,W,H);x.restore()}marks(x);x.restore();hov=h0;x.fillStyle='#fff';x.fillRect(0,H,W,34+22*ms.length);x.strokeStyle='#15191b';x.beginPath();x.moveTo(0,H);x.lineTo(W,H);x.stroke();x.fillStyle='#15191b';x.font='13px '+FONT;x.textBaseline='middle';x.textAlign='left';const d=new Date;x.fillText(`${doc.name}　${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}　長さの単位 mm${opt.au===1?'　1坪＝3.3058㎡':opt.au===2?`　1畳＝${AU().d}㎡`:''}${rn()?`（${rn()}mm単位に四捨五入）`:''}${D.pdf&&doc.factor?'　縮尺 '+fr(doc.factor):''}`,12,H+18);x.font='700 13px '+FONT;ms.filter(m=>m.k==='sum').forEach((m,i)=>{const v=val(m);x.fillText(`${m.n}　${v.n} ${v.u}${opt.au?` ＝ ${f2(v.A)} ㎡`:''}（${mem(m).map(z=>`${z.n} ${f2(aN(z))}`).join(' ＋ ')}${v.over?` − 重なり ${f2(v.over)}`:''}）`,12,H+38+i*22,W-24)});
   $('shi').src=c.toDataURL('image/png');c.toBlob(b=>shotB=b,'image/png');shut('shot');if(innerWidth<900)side(false);$('shot').hidden=false};
 $('shx').onclick=()=>$('shot').hidden=true;
-$('shs').onclick=async()=>{if(!shotB)return;try{const a=document.createElement('a');a.href=URL.createObjectURL(shotB);a.download=doc.name.replace(/\.(dxf|pdf)$/i,'')+'_計測.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('保存しました')}catch(e){if(e.code!=='declined')toast('保存できませんでした。画像を長押しして保存してください',4000)}};
+$('shs').onclick=async()=>{if(!shotB)return;try{const fn=doc.name.replace(/\.(dxf|pdf)$/i,'')+'_計測.png',sf=new File([shotB],fn,{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[sf]})){try{await navigator.share({files:[sf]})}catch(e){if(e.name!=='AbortError')throw e}return} // iPhone・iPadは共有メニューから保存
+  const a=document.createElement('a');a.href=URL.createObjectURL(shotB);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('保存しました')}catch(e){if(e.code!=='declined')toast('保存できませんでした。画像を長押しして保存してください',4000)}};
 $('shs').hidden=false;
 
 /* ---- 起動 ---- */
 function size(){const r=stage.getBoundingClientRect(),w=r.width||1,h=r.height||1;if(w===W&&h===H)return;if(D){const cx=V.x+W/2/V.k,cy=V.y-H/2/V.k;V.x=cx-w/2/V.k;V.y=cy+h/2/V.k}W=w;H=h;R=Math.min(3,devicePixelRatio||1);for(const c of[cb,co]){c.width=Math.round(W*R);c.height=Math.round(H*R)}if(D){bv=null;paint();over()}}
 side(innerWidth>=900&&ls.get('side',true));size();const rz=new ResizeObserver(size);rz.observe(stage);ui();
 (async()=>{const a=await docs();if(a[0]&&await load(a[0]))return;if(!document.documentElement.hasAttribute('data-sample')){$('finfo').textContent='図面が開かれていません';$('rs').textContent='図面を開くと測れます';$('empty').hidden=!!D;return}try{if(await load(await sample()))save(true)}catch(e){console.error(e);$('finfo').textContent='図面が開かれていません';$('rs').textContent='右上の「開く」からDXFを選んでください'}})();
+/* ---- 電波のない所でも開けるようにする ---- */
+if('serviceWorker'in navigator&&isSecureContext){const sw=navigator.serviceWorker,t0=Date.now(),had=!!sw.controller;let rl=0;
+  sw.register('sw.js',{updateViaCache:'none'}).then(g=>{
+    // 待機中の新しい版は、開いた直後だけ切り替える。作業中に見つかった分は次に開いたとき
+    if(g.waiting&&had)g.waiting.postMessage('skip');
+    g.addEventListener('updatefound',()=>{const w=g.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&had&&Date.now()-t0<8000&&!cur.length&&!hist.length)w.postMessage('skip');if(w.state==='activated'&&!had)setTimeout(()=>toast('保存しました。次からは電波がなくても開けます',4500),900)})})}).catch(e=>console.warn(e));
+  sw.addEventListener('controllerchange',()=>{if(!had||rl)return;if(cur.length||hist.length)return;rl=1;try{sessionStorage.setItem('dxfm.up','1')}catch(e){}if(doc)save(true);setTimeout(()=>location.reload(),150)});
+  try{if(sessionStorage.getItem('dxfm.up')){sessionStorage.removeItem('dxfm.up');setTimeout(()=>toast('新しい版に更新しました'),1200)}}catch(e){}
+  navigator.storage?.persist?.().catch(()=>{})}
 window.__t={get doc(){return doc},get hi(){return hi},get wl(){return wl},get D(){return D},get ms(){return ms},get V(){return V},sx,sy,wx,wy,val,fit,draw,snap,take,set(v){V=v;draw()}};
 }

@@ -36,10 +36,13 @@ images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数
 keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
 ```
 
-- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に `~/Downloads/keisoku.zip` の新しい版へ差し替え）。
+- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ 2 回差し替え）。
   **中身は変えない**（依頼者の指示）。JavaScript で動くが、「HTML と CSS だけ」の決まりはこのフォルダには当てはめない。
   ヘッダー・フッターの共通 HTML、`?v=` の付け替え、sitemap.xml・llms.txt への追加の対象にもしない（index.html は noindex）。
-  更新するときは、新しい zip の中身で丸ごと置き換える。
+  更新するときは、新しい zip の中身で丸ごと置き換える（無くなったファイルは消す）。zip は元写真フォルダか `~/Downloads/` にある。
+  「新しくなった」と言われたら、両方の場所の更新日時を見て新しいほうを使う。
+  `keisoku/sw.js` は電波が無くても開けるようにする仕組み（Service Worker）で、`/keisoku/` の中だけに効く（会社のページには関係しない）。
+  新しい版が利用者の端末に届くかは sw.js の `VERSION` 次第で、これはツールの作者側で変える（こちらでは触らない）。
 
 - ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / CONTACT の5項目。
   HOUSING WORKS（住宅の実績）は依頼者の指示でサイトから外した（一覧・メニュー・詳細ページ house-o/s/m/t・写真をすべて削除。
