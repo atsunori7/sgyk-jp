@@ -54,7 +54,8 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 #rail button[aria-pressed=true]{background:#fff;color:#15191b;font-weight:700}
 #rail hr{width:40px;border:0;border-top:1px solid #4a5358;margin:4px auto}
 #rail button.t[aria-pressed=true]{background:#3d474d;color:#fff;box-shadow:inset 0 0 0 2px #fff}
-#rail .home{margin-top:auto;min-height:52px;flex:none;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1;color:#aeb8bc;text-decoration:none;border-radius:6px}
+#rail .hlp{margin-top:auto;color:#aeb8bc;min-height:50px}#rail .hlp svg{width:20px;height:20px}
+#rail .home{min-height:50px;flex:none;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1;color:#aeb8bc;text-decoration:none;border-radius:6px}
 #rail .home svg{width:20px;height:20px}
 @media(hover:hover){#rail .home:hover{color:#fff;background:#333b40}}
 </style>
@@ -69,6 +70,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
   <button class="t" id="tround" title="寸法を10mm単位に四捨五入して表示"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500c2.700-3 5.300-3 8 0s5.300 3 8 0M4 16c2.700-3 5.300-3 8 0s5.300 3 8 0"/></svg>四捨</button>
   <button id="tunit" title="面積の単位を ㎡・坪・畳 で切り替え"><b id="uu">㎡</b>単位</button>
   <button class="t" id="twall" title="壁を見つけて中心線を入れる"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/><path d="M2 12h7M11.500 12h1M15 12h7" stroke-width="1.500"/></svg>壁芯</button>
+  <button class="hlp"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 17v.1"/></svg>使い方</button>
   <a class="home" href="https://www.sgyk.jp/" target="_blank" rel="noopener" aria-label="株式会社エスジーのホームページを開く"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v10h12V10M10 20v-6h4v6"/></svg>sgyk.jp</a>
 </nav>
 
@@ -105,7 +107,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
   <div id="zoom"><button id="zin" aria-label="拡大"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="縮小"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zfit">全体</button></div>
   <div id="wbar" hidden><b id="wn"></b><button id="wed">直す</button><button id="wth">厚さ</button></div>
   <div id="pages" hidden><button id="pp" aria-label="前のページ"><svg class="i" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><b id="pno"></b><button id="pn" aria-label="次のページ"><svg class="i" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div>
-  <div id="empty" hidden><b>図面を開いてください</b><p>CADから書き出した DXF か PDF を選びます。図面はこの端末の中だけで読み込み、どこにも送りません。</p><button id="epick">ファイルを選ぶ</button></div>
+  <div id="empty" hidden><b>図面を開いてください</b><p>CADから書き出した DXF か PDF を選びます。図面はこの端末の中だけで読み込み、どこにも送りません。</p><button id="epick">ファイルを選ぶ</button><button class="hlp">使い方</button></div>
   <div id="toast" role="status" hidden></div>
   <div id="msg" role="alertdialog" hidden><p id="mt"></p><button id="mok">閉じる</button></div>
 </main>
@@ -129,7 +131,7 @@ aside h2,.pop h2{font-size:16px;margin:0}
 #sum{border-top:2px solid var(--ink);padding:10px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}
 #sum b{text-align:right}
 .two{display:flex;gap:8px;padding:0 12px 12px}.two button{flex:1;border:1.5px solid var(--ink);font-weight:700}
-aside .home{display:none;min-height:44px;place-items:center;margin:-4px 12px 6px;font-size:13px;color:var(--sub);text-decoration:none}
+aside .foot{display:none;align-items:center;justify-content:space-between;margin:-4px 12px 6px;font-size:13px}aside .foot .hlp{padding:0 12px;border:1px solid var(--line)}aside .home{display:grid;min-height:44px;place-items:center;color:var(--sub);text-decoration:none}
 .pop{position:fixed;z-index:5;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;box-shadow:0 10px 34px #0004;width:min(330px,calc(100vw - 24px));max-height:calc(100% - 80px);overflow-y:auto;right:12px;top:64px;padding-bottom:10px}
 .pop h2{padding:12px 16px 4px}.pop p{margin:4px 16px;font-size:13px;color:var(--sub)}
 .pop label{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;overflow-wrap:anywhere}
@@ -140,10 +142,16 @@ aside .home{display:none;min-height:44px;place-items:center;margin:-4px 12px 6px
 #spick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 16px 4px}#spick button{border:1.5px solid var(--line);font-variant-numeric:tabular-nums}#spick [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .pop .big{display:block;margin:6px 16px;width:calc(100% - 32px)}
 .pop .f{display:block;width:100%;text-align:left;padding:8px 16px;overflow-wrap:anywhere;border-radius:0}
+#phelp{inset:0;margin:auto;right:0;top:0;width:min(560px,calc(100vw - 24px));height:max-content;max-height:calc(100% - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:18px;box-shadow:0 0 0 2000px #0006;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#phelp .ph h2{padding:0;margin:0}#phelp .ph{padding-left:20px;position:sticky;top:0;background:var(--bg);z-index:1}#phelp h3{font-size:15px;margin:18px 20px 6px}#phelp .ph+h3{margin-top:12px}#phelp p{margin:8px 20px;font-size:15px;line-height:1.7;color:inherit}
+#phelp ol,#phelp ul{margin:0 20px;padding-left:1.5em;line-height:1.6}#phelp li{margin:4px 0}#phelp dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 16px;margin:0 20px;line-height:1.55}#phelp dt{font-weight:700}#phelp dd{margin:0}#phelp a{color:inherit;-webkit-user-select:text;user-select:text}.hb{display:none}
+#empty .hlp{display:block;margin:10px auto 0;background:none;color:#15191b;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+@media(min-width:601px) and (max-height:760px){#rail button{min-height:51px}#rail .hlp,#rail .home{min-height:46px}}
+@media(max-width:600px){.hl{display:none}.hb{display:inline}#rail .hlp{display:none}}
 #shot{inset:0;margin:auto;width:min(900px,calc(100vw - 24px));height:max-content;right:0}
 #shot img{display:block;width:calc(100% - 32px);margin:8px 16px;border:1px solid var(--line);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 @media(max-width:899px){aside{position:fixed;right:0;top:57px;bottom:0;z-index:4;box-shadow:-8px 0 26px #0003;width:min(320px,100vw)}}
-@media(max-width:600px){#scale.est b::after{content:'?'}#act:not([hidden])~#pages,#sbar:not([hidden])~#pages,#sbar:not([hidden])~#zoom,#cal:not([hidden])~#zoom,#lev:not([hidden])~#zoom,#lev:not([hidden])~#pages,#cal:not([hidden])~#pages{display:none}#cal{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px 2px}#lev:not(.ask){left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px}#sbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap}#sbar div{flex:1 1 100%}#sbar button{flex:1;border:1px solid #b9c1c5}#wbar{left:8px;bottom:66px;transform:none}#wbar button{padding:0 10px}body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#rail{grid-row:3;flex-direction:row;overflow-x:auto;padding:5px;gap:2px;justify-content:space-between}#rail button{min-height:50px;min-width:36px;flex:1 0 36px;font-size:13px}#rail hr,#rail .home{display:none}aside .home{display:grid}.w{display:none}header{padding-left:10px;gap:0}header button{padding:0 8px}#open{padding:0 11px;margin-left:4px}#read b{font-size:28px}#act{bottom:8px;left:8px;transform:none}#act button{padding:0 11px}aside{bottom:60px}}
+@media(max-width:600px){#scale.est b::after{content:'?'}#act:not([hidden])~#pages,#sbar:not([hidden])~#pages,#sbar:not([hidden])~#zoom,#cal:not([hidden])~#zoom,#lev:not([hidden])~#zoom,#lev:not([hidden])~#pages,#cal:not([hidden])~#pages{display:none}#cal{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px 2px}#lev:not(.ask){left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px}#sbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap}#sbar div{flex:1 1 100%}#sbar button{flex:1;border:1px solid #b9c1c5}#wbar{left:8px;bottom:66px;transform:none}#wbar button{padding:0 10px}body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#rail{grid-row:3;flex-direction:row;overflow-x:auto;padding:5px;gap:2px;justify-content:space-between}#rail button{min-height:50px;min-width:36px;flex:1 0 36px;font-size:13px}#rail hr,#rail .home{display:none}aside .foot{display:flex}.w{display:none}header{padding-left:10px;gap:0}header button{padding:0 8px}#open{padding:0 11px;margin-left:4px}#read b{font-size:28px}#act{bottom:8px;left:8px;transform:none}#act button{padding:0 11px}aside{bottom:60px}}
 /* ホーム画面から開いたとき、画面の切り欠きや下のバーを避ける */
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .pop{margin-top:env(safe-area-inset-top)}
@@ -157,16 +165,29 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <ul id="rows"></ul>
   <div id="sum" hidden></div>
   <div class="two"><button id="copy">表をコピー</button><button id="img">画像にする</button></div>
-  <a class="home" href="https://www.sgyk.jp/" target="_blank" rel="noopener" aria-label="株式会社エスジーのホームページを開く">株式会社エスジー　sgyk.jp</a>
+  <div class="foot"><button class="hlp">使い方</button><a class="home" href="https://www.sgyk.jp/" target="_blank" rel="noopener" aria-label="株式会社エスジーのホームページを開く">株式会社エスジー　sgyk.jp</a></div>
 </aside>
 
+<div class="pop" id="phelp" role="dialog" aria-modal="true" aria-label="説明書" hidden>
+  <div class="ph"><h2>説明書</h2><button id="hx">閉じる</button></div>
+  <h3>使い方</h3>
+  <ol><li>「開く」から図面を選ぶ</li><li><span class="hl">左</span><span class="hb">下</span>の道具を選び、図面をタップして測る</li><li>2本指で移動・拡大、2本指で軽くタップすると1つ戻る</li></ol>
+  <p>縮尺は自動で判定します。<br>初めに、寸法の分かる所を1か所測って確認して下さい。<br>合わない時は「縮尺」で直せます。</p>
+  <h3>道具</h3>
+  <dl><dt>距離</dt><dd>2点間の寸法</dd><dt>連続</dt><dd>続けてタップした各区間と合計の長さ</dd><dt>面積</dt><dd>角を順にタップして面積と周長</dd><dt>合計</dt><dd>測った面積を2つ以上選んで結合</dd><dt>吸着</dt><dd>線の端や交点にぴったり合わせる</dd><dt>直交</dt><dd>水平・垂直だけを測る</dd><dt>四捨</dt><dd>縦横比で微妙なズレがある時はコレ、寸法の一桁目を四捨五入</dd><dt>単位</dt><dd>面積を ㎡・坪・畳 に切り替え</dd><dt>壁芯</dt><dd>壁の中心線を表示（PDFは縮尺を決めてから）</dd></dl>
+  <h3>iPhone・iPadでアプリのように使う</h3>
+  <ol><li>Safariで <a href="https://www.sgyk.jp/keisoku/" target="_blank" rel="noopener">www.sgyk.jp/keisoku</a> を開く</li><li>共有ボタン（□に↑）を押す（無ければ「…」の中）</li><li>「ホーム画面に追加」→「追加」</li><li>追加したアイコンから、電波のある所で一度開く</li></ol>
+  <p>次からは電波がなくても使えます。<br>図面は先に端末へ保存しておいて下さい。</p>
+  <h3>ご注意</h3>
+  <ul><li>スキャンしたPDFや写真は、線に吸着しません</li><li>寸法は目安です。発注や申請の前に元の図面で確認して下さい</li></ul>
+</div>
 <div class="pop" id="pdisp" hidden>
   <h2>表示</h2>
   <label><input type="checkbox" id="kd">寸法線</label><label><input type="checkbox" id="kt">文字</label><label><input type="checkbox" id="kf">塗り</label><label><input type="checkbox" id="km">計測した寸法</label>
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v6</p>
+  <p id="ver">v7</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -186,9 +207,9 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=325c2de076"></script>
-<script src="pdfx.js?v=325c2de076"></script>
-<script src="walls.js?v=325c2de076"></script>
-<script src="clip.js?v=325c2de076"></script>
-<script src="app.js?v=325c2de076"></script>
+<script src="dxf.js?v=6a8e6a0a32"></script>
+<script src="pdfx.js?v=6a8e6a0a32"></script>
+<script src="walls.js?v=6a8e6a0a32"></script>
+<script src="clip.js?v=6a8e6a0a32"></script>
+<script src="app.js?v=6a8e6a0a32"></script>
 </body></html>

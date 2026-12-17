@@ -187,7 +187,7 @@ function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAt
 let tt=0;function toast(s,t=2600){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,t)}
 function msg(s){$('mt').textContent=s;$('msg').hidden=false}
 const side=o=>{$('side').hidden=!o;ls.set('side',o)};
-const pops=['pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));
+const pops=['phelp','pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));
 const COMMON=[10,20,30,50,60,100,150,200,300,500],fr=f=>'1/'+nf(f,f<20?2:1);
 function info(){const n=Object.values(D.skipped).reduce((a,b)=>a+b,0),f=doc.factor&&doc.factor!==D.unit;$('fname').textContent=doc.name;
   $('finfo').textContent=D.pdf?`PDF　${PDFX.paper(D.pw,D.ph)}`+(D.rot?`　傾き補正 ${deg(D.rot)}`:''):(f?(doc.auto?'寸法値から縮尺を判定':'縮尺を調整済み'):D.unitKnown?'実寸':'単位の記録なし。mmとして表示')+(n?`　読めない図形 ${n}個`:'');
@@ -354,6 +354,9 @@ for(const n of[10,5])$('ru'+n).onchange=()=>{opt.ru=n;opt.round=true;ls.set('opt
 for(const[k,i]of[['d','kd'],['t','kt'],['f','kf'],['m','km']])$(i).onchange=()=>sw(k);
 $('undo').onclick=undo;$('redo').onclick=redo;$('done').onclick=finish;$('cancel').onclick=cancel;$('back').onclick=()=>{push();cur.pop();ui()};
 $('zin').onclick=()=>{if(D){zoom(1.5);save()}};$('zout').onclick=()=>{if(D){zoom(1/1.5);save()}};$('zfit').onclick=()=>{if(D){fit(D.box,.03);draw();save()}};
+for(const b of document.querySelectorAll('.hlp'))b.onclick=()=>{shut('phelp');$('phelp').hidden=false;$('phelp').scrollTop=0;$('hx').focus({preventScroll:true})};$('hx').onclick=()=>shut();
+// 説明書の外をタップしたら閉じるだけにする（点は打たない）
+for(const t of['pointerdown','click'])addEventListener(t,e=>{const h=$('phelp');if(t==='pointerdown')h.out=!h.hidden&&!h.contains(e.target);if(!h.out)return;e.stopPropagation();e.preventDefault();if(t==='click'){h.out=false;shut()}},true);
 $('list').onclick=()=>side($('side').hidden);$('disp').onclick=()=>{if(!D)return;shut('pdisp');panel();$('pdisp').hidden=!$('pdisp').hidden};
 $('scale').onclick=()=>{if(!D)return;shut('pscale');scalePop();$('pscale').hidden=!$('pscale').hidden};$('sfb').onclick=()=>{const v=num($('sfv').value);if(!(v>0))return toast('縮尺の分母を数字で入れてください');$('sfv').value='';setScale(v)};$('pp').onclick=()=>turn(doc.page-1);$('pn').onclick=()=>turn(doc.page+1);
 $('open').onclick=()=>{shut('popen');recent();$('popen').hidden=!$('popen').hidden};$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};
