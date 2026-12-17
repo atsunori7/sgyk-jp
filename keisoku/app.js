@@ -191,7 +191,7 @@ function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAt
 let tt=0;function toast(s,t=2600){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,t)}
 function msg(s){$('mt').textContent=s;$('msg').hidden=false}
 const side=o=>{$('side').hidden=!o;ls.set('side',o)};
-const pops=['phelp','pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));
+const pops=['phelp','pout','pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));
 const COMMON=[10,20,30,50,60,100,150,200,300,500],fr=f=>'1/'+nf(f,f<20?2:1);
 function info(){const n=Object.values(D.skipped).reduce((a,b)=>a+b,0),f=doc.factor&&doc.factor!==D.unit;$('fname').textContent=doc.name;
   $('finfo').textContent=D.pdf?`PDF　${PDFX.paper(D.pw,D.ph)}`+(D.rot?`　傾き補正 ${deg(D.rot)}`:''):(f?(doc.auto?'寸法値から縮尺を判定':'縮尺を調整済み'):D.unitKnown?'実寸':'単位の記録なし。mmとして表示')+(n?`　読めない図形 ${n}個`:'');
@@ -378,6 +378,34 @@ $('shs').onclick=async()=>{if(!shotB)return;try{const fn=doc.name.replace(/\.(dx
 $('shs').hidden=false;
 
 /* ---- 起動 ---- */
+/* ---- 計測図をPDFにする ---- */
+const DEN=[1,2,5,10,20,30,50,60,100,150,200,250,300,400,500,600,1000,1500,2000,2500,3000,5000,10000];let po=null,pon=0,pall=true;
+// 画面の代わりに紙（1単位＝px mm）へ向けて描く
+function onPaper(v,w,h,f){const s=[V,W,H,hov,cur,sel,ask,cal,tool];V=v;W=w;H=h;hov=null;cur=[];sel=-1;ask=cal=null;try{return f()}finally{[V,W,H,hov,cur,sel,ask,cal,tool]=s}}
+async function makePdf(all,me){const N=D,d=doc,own=N.pdf&&all,known=!N.pdf||!!d.factor;let w,h,s=1,den=N.pdf?d.factor:0,c;
+  // 傾き補正が小さければ、広がった紙を元の用紙サイズに戻す（四隅の余白だけが落ちる）
+  const back=own&&N.rot&&Math.abs(N.rot)<=.035;if(own){w=back?N.pw:N.w;h=back?N.ph:N.h;c=[0,0,w,h]}else{
+    let b=all?[...N.box]:[wx(0),wy(H),wx(W),wy(0)];if(N.pdf)b=[Math.max(b[0],0),Math.max(b[1],-N.h),Math.min(b[2],N.w),Math.min(b[3],0)];if(!(b[2]>b[0]&&b[3]>b[1]))throw Error('OUT');
+    const bw=b[2]-b[0],bh=b[3]-b[1];[w,h]=bw>=bh?[420,297]:[297,420];c=[10,10,w-20,h-28];s=Math.min(c[2]/bw,c[3]/bh);if(all)s*=.985;if(known){const r=u();den=DEN.find(q=>r/q<=s)||0;if(den)s=r/den}
+    var mx=(b[0]+b[2])/2,my=(b[1]+b[3])/2}
+  const v=own?{x:(N.w-w)/2,y:-(N.h-h)/2,k:1}:{x:mx-(c[0]+c[2]/2)/s,y:my+(c[1]+c[3]/2)/s,k:s},px=Math.max(.19,Math.max(w,h)/1900),vp={...v,k:s/px},o={w,h,title:d.name.replace(/\.(dxf|pdf)$/i,'')+' 計測図',draws:[]};
+  const tm=new Date,foot=`${d.name}　${den?`縮尺 ${fr(den)}（A3）`:known?'縮尺なし':'縮尺 未設定'}　${tm.getFullYear()}/${tm.getMonth()+1}/${tm.getDate()}　長さの単位 mm${opt.au===1?'　1坪＝3.3058㎡':opt.au===2?`　1畳＝${AU().d}㎡`:''}${rn()?`（${rn()}mm単位に四捨五入）`:''}`;
+  if(!N.pdf)o.draws.push({px:px/4,lw:.55/px,clip:c,f:x=>onPaper(v,w,h,()=>scene(x,{...v,k:s/px*4},w/px*4,h/px*4))});
+  o.draws.push({px,clip:c,f:x=>onPaper(vp,w/px,h/px,()=>marks(x))});
+  if(!own)o.draws.push({px,f:x=>{x.strokeStyle='#15191b';x.lineWidth=1;x.beginPath();x.rect(c[0]/px,c[1]/px,c[2]/px,c[3]/px);x.stroke();x.fillStyle='#15191b';x.font='13px '+FONT;x.textBaseline='middle';x.fillText(foot,c[0]/px,(h-11)/px,c[2]/px)}});
+  const go=async vec=>{if(N.pdf){if(vec){const t=PDFOUT.PT*s;o.img=null;o.src={bytes:d.bytes,page:d.page||1,crop:N.crop,clip:[c[0],h-c[1]-c[3],c[2],c[3]],mat:PDFX.mul([t,0,0,t,-v.x*t,h*PDFOUT.PT-v.y*t],N.mat)}}
+      else{const q=Math.min(300/25.4,Math.sqrt(15.5e6/(c[2]*c[3]))),cv=await N.part({x:v.x+c[0]/s,y:v.y-c[1]/s,k:s},c[2],c[3],q,hid,1),b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.92));cv.width=0;o.src=null;o.img={jpg:new Uint8Array(await b.arrayBuffer()),x:c[0],y:c[1],w:c[2],h:c[3]}}}
+    if(me!==pon)return null;const bytes=await PDFOUT.make(o);if(me!==pon)return null;return{bytes,pic:await PDFX.peek(bytes,1400)}};
+  // 元の線をそのまま使う。隠したレイヤや書き込みがあるPDF、読めないPDFは、見たままを画像（約300dpi）にして敷く
+  let r;const vec=N.pdf&&!N.layers.some((l,i)=>l.id&&hid.has(i))&&!await N.notes().catch(()=>true);try{r=await go(vec)}catch(e){if(!vec||e.message==='NET')throw e;console.warn(e);r=await go(false)}
+  return r&&{...r,name:o.title.replace(' 計測図','')+(d.page&&P?.n>1?`_${d.page}ページ`:'')+'_計測.pdf',info:(own?`${PDFX.paper(w,h)}（${N.rot&&!back?'傾き補正の分だけ大きい紙':'元の図面と同じ大きさ'}）`:w>h?'A3横':'A3縦')+(den?`　縮尺 ${fr(den)}`:N.pdf&&!d.factor?'　縮尺 未設定':'')}}
+async function pdfPop(all=true){if(!D)return;pall=all;const me=++pon;po=null;shut('pout');if(innerWidth<900)side(false);$('pout').hidden=false;$('poa').setAttribute('aria-pressed',all);$('pov').setAttribute('aria-pressed',!all);$('pos').disabled=true;$('pot').textContent='PDFを作っています…';$('poi').style.opacity=.35;await new Promise(r=>setTimeout(r,40));
+  try{const r=await makePdf(all,me);if(!r||me!==pon)return;const b=new Blob([r.bytes],{type:'application/pdf'});po={b,name:r.name};$('poi').src=r.pic.toDataURL('image/png');$('poi').style.opacity=1;$('poi').hidden=false;const kb=b.size/1024;$('pot').textContent=`${r.info}　${kb<1000?Math.max(1,Math.round(kb))+' KB':(kb/1024).toFixed(1)+' MB'}`;poReady()}
+  catch(e){console.error(e);if(me===pon){$('poi').hidden=true;$('pot').textContent=e.message==='OUT'?'画面の中に図面がありません。図面が見える位置に動かしてください。':e.message==='NET'?'部品を読み込めませんでした。電波のある所でもう一度押してください。':'PDFを作れませんでした。「画像にする」を使ってください。'}}}
+$('pdf').onclick=()=>pdfPop(true);$('poa').onclick=()=>pdfPop(true);$('pov').onclick=()=>pdfPop(false);$('pox').onclick=()=>{pon++;po=null;shut()};
+function poReady(){$('pos').disabled=false;$('pos').textContent=matchMedia('(pointer:coarse)').matches&&navigator.canShare?'保存・送る':'PDFを保存'}
+$('pos').onclick=async()=>{if(!po)return;try{const f=new File([po.b],po.name,{type:'application/pdf'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(po.b);a.download=po.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('保存しました')}catch(e){console.error(e);toast('保存できませんでした',4000)}};
 function size(){const r=stage.getBoundingClientRect(),w=r.width||1,h=r.height||1;if(w===W&&h===H)return;if(D){const cx=V.x+W/2/V.k,cy=V.y-H/2/V.k;V.x=cx-w/2/V.k;V.y=cy+h/2/V.k}W=w;H=h;R=Math.min(3,devicePixelRatio||1);for(const c of[cb,co]){c.width=Math.round(W*R);c.height=Math.round(H*R)}if(D){bv=null;paint();over()}}
 side(innerWidth>=900&&ls.get('side',true));size();const rz=new ResizeObserver(size);rz.observe(stage);ui();
 (async()=>{const a=await docs();if(a[0]&&await load(a[0]))return;if(!document.documentElement.hasAttribute('data-sample')){$('finfo').textContent='図面が開かれていません';$('rs').textContent='図面を開くと測れます';$('empty').hidden=!!D;return}try{if(await load(await sample()))save(true)}catch(e){console.error(e);$('finfo').textContent='図面が開かれていません';$('rs').textContent='右上の「開く」からDXFを選んでください'}})();

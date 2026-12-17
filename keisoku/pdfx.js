@@ -15,6 +15,8 @@ function circ(p){ // 点列が1つの円・円弧に乗るなら中心を返す
   const q=v=>v[0]*v[0]+v[1]*v[1],x=(q(A)*(B[1]-C[1])+q(B)*(C[1]-A[1])+q(C)*(A[1]-B[1]))/d,y=(q(A)*(C[0]-B[0])+q(B)*(A[0]-C[0])+q(C)*(B[0]-A[0]))/d,r=Math.hypot(A[0]-x,A[1]-y);if(r>3000)return null;
   for(let i=0;i<n;i++)if(Math.abs(Math.hypot(p[2*i]-x,p[2*i+1]-y)-r)>r*.004+.004)return null;return[x,y]}
 
+// できあがったPDFを開いて1ページ目を描く（確認の絵。開けなければ失敗とわかる）
+async function peek(bytes,w){const L=await need(),d=await L.getDocument({data:bytes.slice(0),isEvalSupported:false,CMapReaderFactory:CMaps,useWorkerFetch:false,verbosity:0}).promise,p=await d.getPage(1),v=p.getViewport({scale:1}),vp=p.getViewport({scale:w/Math.max(v.width,v.height)}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);await p.render({canvasContext:c.getContext('2d',{alpha:false}),viewport:vp}).promise;d.destroy();return c}
 async function open(bytes){const L=await need();let doc;try{doc=await L.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,CMapReaderFactory:CMaps,useWorkerFetch:false,verbosity:0}).promise}catch(e){throw Error(e.name==='PasswordException'?'PASS':'BADPDF')}
   return{n:doc.numPages,page:(n,rot)=>read(L,doc,n,rot||0),close:()=>doc.destroy()}}
 
@@ -77,6 +79,7 @@ async function read(L,doc,no,rot){
   // S倍・ずらし(ox,oy)で描く。傾き補正は、描いた結果をまるごと回して行う
   const run=(cv,S,ox,oy,hid,G=G0)=>{for(const[id,i]of li)oc.setVisibility(id,!hid.has(i));const x=cv.getContext('2d',{alpha:false});x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);const o={canvasContext:x,viewport:pg.getViewport({scale:S,offsetX:ox,offsetY:oy}),optionalContentConfigPromise:Promise.resolve(oc)};
     if(G.rot){const c=Math.cos(G.rot),n=-Math.sin(G.rot),X=S*vp.width/2+ox,Y=S*vp.height/2+oy;o.transform=[c,n,-n,c,S*G.w/2+ox-c*X+n*Y,S*G.h/2+oy-n*X-c*Y]}return pg.render(o)};
+  D.mat=M0;D.crop=pg.view;D.notes=async()=>(await pg.getAnnotations()).some(a=>a.subtype!=='Link'&&a.subtype!=='Popup'&&!a.hidden);
   let task=null;
   D.full=async hid=>{const c=document.createElement('canvas');c.width=Math.round(G0.w*fs);c.height=Math.round(G0.h*fs);await run(c,fs,0,0,hid).promise;return c};
   // 今見えている範囲だけを画面の解像度で描く
@@ -159,4 +162,4 @@ const isPdf=b=>new TextDecoder('latin1').decode(new Uint8Array(b.slice(0,1024)))
 // 寸法値に沿う線（寸法線）を、壁の認識から外すために集める
 function dimSegs(D){const R=new Set,N=nums(D.T);if(!N.length)return R;D.L.forEach((l,li)=>{if(l.crv)return;const p=l.p,n=p.length,e=l.c?n:n-2;if(n>40)return;for(let i=0;i<e;i+=2){const j=(i+2)%n,dx=p[j]-p[i],dy=p[j+1]-p[i+1],L=Math.hypot(dx,dy);if(L<.5)continue;
     for(const t of N){const c=Math.cos(t.r),s=Math.sin(t.r);if(Math.abs(dx*s-dy*c)>L*.02)continue;const a=(p[i]-t.cx)*c+(p[i+1]-t.cy)*s,b=(p[j]-t.cx)*c+(p[j+1]-t.cy)*s,o=-(p[i]-t.cx)*s+(p[i+1]-t.cy)*c;if(Math.abs(o)<t.h*1.8&&Math.min(a,b)<t.w*.7&&Math.max(a,b)>-t.w*.7){R.add(li+':'+i);break}}}});return R}
-return{open,dimSegs,dxfScale,inClip,paper,isPdf,STD}})();
+return{open,peek,mul,dimSegs,dxfScale,inClip,paper,isPdf,STD}})();

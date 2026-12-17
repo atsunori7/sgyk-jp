@@ -130,7 +130,7 @@ aside h2,.pop h2{font-size:16px;margin:0}
 #none{padding:18px 16px;margin:0;color:var(--sub)}
 #sum{border-top:2px solid var(--ink);padding:10px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-variant-numeric:tabular-nums}
 #sum b{text-align:right}#sum .s{font-size:13px;color:var(--sub);font-weight:400}
-.two{display:flex;gap:8px;padding:0 12px 12px}.two button{flex:1;border:1.5px solid var(--ink);font-weight:700}
+.two{display:flex;gap:8px;padding:0 12px 12px}.two button{flex:1 1 auto;white-space:nowrap;padding:0 4px;border:1.5px solid var(--ink);font-weight:700}
 aside .foot{display:none;align-items:center;justify-content:space-between;margin:-4px 12px 6px;font-size:13px}aside .foot .hlp{padding:0 12px;border:1px solid var(--line)}aside .home{display:grid;min-height:44px;place-items:center;color:var(--sub);text-decoration:none}
 .pop{position:fixed;z-index:5;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:8px;box-shadow:0 10px 34px #0004;width:min(330px,calc(100vw - 24px));max-height:calc(100% - 80px);overflow-y:auto;right:12px;top:64px;padding-bottom:10px}
 .pop h2{padding:12px 16px 4px}.pop p{margin:4px 16px;font-size:13px;color:var(--sub)}
@@ -148,6 +148,8 @@ aside .foot{display:none;align-items:center;justify-content:space-between;margin
 #empty .hlp{display:block;margin:10px auto 0;background:none;color:#15191b;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:601px) and (max-height:760px){#rail button{min-height:51px}#rail .hlp,#rail .home{min-height:46px}}
 @media(max-width:600px){.hl{display:none}.hb{display:inline}#rail .hlp{display:none}}
+#pout{inset:0;margin:auto;width:min(760px,calc(100vw - 24px));height:max-content;max-height:calc(100% - 32px);right:0;top:0}
+#pout .seg{display:flex;gap:8px;padding:12px 16px 4px}#pout .seg button{flex:1;border:1.5px solid var(--line)}#pout .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}#pout img{display:block;max-width:calc(100% - 32px);max-height:52vh;margin:10px auto;border:1px solid var(--line);background:#fff}#pout #pot{font-size:15px;color:var(--ink);text-align:center;min-height:1.5em}
 #shot{inset:0;margin:auto;width:min(900px,calc(100vw - 24px));height:max-content;right:0}
 #shot img{display:block;width:calc(100% - 32px);margin:8px 16px;border:1px solid var(--line);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 @media(max-width:899px){aside{position:fixed;right:0;top:57px;bottom:0;z-index:4;box-shadow:-8px 0 26px #0003;width:min(320px,100vw)}}
@@ -164,7 +166,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <p id="none">まだ計測がありません。「距離」を選び、図面の2点をタップしてください。図面は2本指（マウスはドラッグ）で動かせます。</p>
   <ul id="rows"></ul>
   <div id="sum" hidden></div>
-  <div class="two"><button id="copy">表をコピー</button><button id="img">画像にする</button></div>
+  <div class="two"><button id="copy">表をコピー</button><button id="img">画像にする</button><button id="pdf">PDFにする</button></div>
   <div class="foot"><button class="hlp">使い方</button><a class="home" href="https://www.sgyk.jp/" target="_blank" rel="noopener" aria-label="株式会社エスジーのホームページを開く">株式会社エスジー　sgyk.jp</a></div>
 </aside>
 
@@ -187,7 +189,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v8</p>
+  <p id="ver">v9</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -205,11 +207,15 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>図面を開く</h2><p>CADから書き出したDXFかPDFを選びます。図面はこの端末の中だけで読み込みます。</p>
   <button class="big" id="pick">ファイルを選ぶ</button><h2 id="rh">最近の図面</h2><div id="recent"></div>
 </div>
+<div class="pop" id="pout" hidden><div class="ph"><h2>計測図のPDF</h2><button id="pox">閉じる</button></div>
+  <div class="seg"><button id="poa">図面全体</button><button id="pov">今の画面の範囲</button></div>
+  <img id="poi" alt="できあがったPDFの見本" hidden><p id="pot" aria-live="polite"></p><p id="pon" hidden></p><button class="big" id="pos" disabled>PDFを保存</button></div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=47d54cd978"></script>
-<script src="pdfx.js?v=47d54cd978"></script>
-<script src="walls.js?v=47d54cd978"></script>
-<script src="clip.js?v=47d54cd978"></script>
-<script src="app.js?v=47d54cd978"></script>
+<script src="dxf.js?v=64a10b3074"></script>
+<script src="pdfx.js?v=64a10b3074"></script>
+<script src="pdfout.js?v=64a10b3074"></script>
+<script src="walls.js?v=64a10b3074"></script>
+<script src="clip.js?v=64a10b3074"></script>
+<script src="app.js?v=64a10b3074"></script>
 </body></html>
