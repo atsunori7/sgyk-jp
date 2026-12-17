@@ -16,14 +16,16 @@ function circ(p){ // 点列が1つの円・円弧に乗るなら中心を返す
   for(let i=0;i<n;i++)if(Math.abs(Math.hypot(p[2*i]-x,p[2*i+1]-y)-r)>r*.004+.004)return null;return[x,y]}
 
 async function open(bytes){const L=await need();let doc;try{doc=await L.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,CMapReaderFactory:CMaps,useWorkerFetch:false,verbosity:0}).promise}catch(e){throw Error(e.name==='PasswordException'?'PASS':'BADPDF')}
-  return{n:doc.numPages,page:n=>read(L,doc,n),close:()=>doc.destroy()}}
+  return{n:doc.numPages,page:(n,rot)=>read(L,doc,n,rot||0),close:()=>doc.destroy()}}
 
-async function read(L,doc,no){
+async function read(L,doc,no,rot){
   const O=L.OPS,pg=await doc.getPage(no),U=K*(pg.userUnit||1),vp=pg.getViewport({scale:1}),oc=await doc.getOptionalContentConfig();
-  const M0=mul([U,0,0,-U,0,0],vp.transform),W=vp.width*U,H=vp.height*U;
+  // 傾き補正：紙の中心で回し、はみ出さないよう紙を広げる（rot は左回りが正、ラジアン）
+  const geo=a=>{const c=Math.cos(a),n=-Math.sin(a),w=vp.width,h=vp.height,w2=w*Math.abs(c)+h*Math.abs(n),h2=w*Math.abs(n)+h*Math.abs(c);return{rot:a,w:w2,h:h2,R:[c,n,-n,c,w2/2-c*w/2+n*h/2,h2/2-n*w/2-c*h/2]}},G0=geo(rot);
+  const M0=mul([U,0,0,-U,0,0],mul(G0.R,vp.transform)),W=G0.w*U,H=G0.h*U;
   const ol=await pg.getOperatorList({annotationMode:0}),F=ol.fnArray,A=ol.argsArray;
   const layers=[{name:'（レイヤなし）',on:true,n:0,id:null}],li=new Map,gs=oc.getGroups()||{};for(const id in gs){li.set(id,layers.length);layers.push({name:gs[id].name||id,on:oc.isVisible({type:'OCG',id}),n:0,id})}
-  const D={L:[],F:[],T:[],pdf:true,layers,unit:1,unitKnown:true,box:[0,-H,W,0],skipped:{},w:W,h:H,img:0};
+  const D={L:[],F:[],T:[],pdf:true,layers,unit:1,unitKnown:true,box:[0,-H,W,0],skipped:{},w:W,h:H,pw:vp.width*U,ph:vp.height*U,rot,img:0};
   let m=M0,st=[],col='#000',fil='#000',clip=null,cur=[],pend=0,lay=[0],pts=0,tm=0;
   const ap=(x,y,o)=>o.push(m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]);
   const pushClip=(subs)=>{const P=subs.map(s=>s.p).filter(p=>p.length>=6);const b=P.length?box(P.flat()):[0,0,0,0];clip={up:clip,p:P,b,rect:P.length===1&&isRect(P[0])}};
@@ -65,18 +67,32 @@ async function read(L,doc,no){
     case O.closeFillStroke:case O.closeEOFillStroke:if(cur.length)cur[cur.length-1].c=true;
     case O.fillStroke:case O.eoFillStroke:emit(1,1);done();sub=null;break;
     case O.clip:case O.eoClip:pend=1;break;case O.endPath:done();sub=null;break;
-    case O.paintImageXObject:case O.paintInlineImageXObject:case O.paintImageMaskXObject:case O.paintImageXObjectRepeat:case O.paintJpegXObject:{const s=Math.abs(m[0]*m[3]-m[1]*m[2]);D.img=Math.max(D.img,s/(W*H))}
+    case O.paintImageXObject:case O.paintInlineImageXObject:case O.paintImageMaskXObject:case O.paintImageXObjectRepeat:case O.paintJpegXObject:{const s=Math.abs(m[0]*m[3]-m[1]*m[2]);D.img=Math.min(1,D.img+s/(W*H))}
     }}
   D.L=dashes(D.L);
   const tc=await pg.getTextContent();
   for(const t of tc.items){const s=(t.str||'').trim();if(!s)continue;const q=mul(M0,t.transform),r=Math.atan2(q[1],q[0]),w=t.width*U,h=Math.hypot(q[2],q[3]);D.T.push({x:q[4],y:q[5],h,r,s:[s],w,cx:q[4]+Math.cos(r)*w/2-Math.sin(r)*h*.36,cy:q[5]+Math.sin(r)*w/2+Math.cos(r)*h*.36})}
   D.layers.forEach((l,i)=>{if(!i&&li.size&&!l.n)l.hide=1;if(i&&!l.n)l.hide=0});
-  const full=document.createElement('canvas'),fs=Math.min(4,2800/Math.max(vp.width,vp.height));
-  const run=(cv,o,hid)=>{for(const[id,i]of li)oc.setVisibility(id,!hid.has(i));const x=cv.getContext('2d',{alpha:false});x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);return pg.render({canvasContext:x,viewport:pg.getViewport(o),optionalContentConfigPromise:Promise.resolve(oc)})};
+  const fs=Math.min(4,2800/Math.max(G0.w,G0.h));
+  // S倍・ずらし(ox,oy)で描く。傾き補正は、描いた結果をまるごと回して行う
+  const run=(cv,S,ox,oy,hid,G=G0)=>{for(const[id,i]of li)oc.setVisibility(id,!hid.has(i));const x=cv.getContext('2d',{alpha:false});x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);const o={canvasContext:x,viewport:pg.getViewport({scale:S,offsetX:ox,offsetY:oy}),optionalContentConfigPromise:Promise.resolve(oc)};
+    if(G.rot){const c=Math.cos(G.rot),n=-Math.sin(G.rot),X=S*vp.width/2+ox,Y=S*vp.height/2+oy;o.transform=[c,n,-n,c,S*G.w/2+ox-c*X+n*Y,S*G.h/2+oy-n*X-c*Y]}return pg.render(o)};
   let task=null;
-  D.full=async hid=>{const c=document.createElement('canvas');c.width=Math.round(vp.width*fs);c.height=Math.round(vp.height*fs);await run(c,{scale:fs},hid).promise;return c};
+  D.full=async hid=>{const c=document.createElement('canvas');c.width=Math.round(G0.w*fs);c.height=Math.round(G0.h*fs);await run(c,fs,0,0,hid).promise;return c};
   // 今見えている範囲だけを画面の解像度で描く
-  D.part=async(V,w,h,R,hid,keep)=>{if(task&&!keep){task.cancel();task=null}const c=document.createElement('canvas');c.width=Math.round(w*R);c.height=Math.round(h*R);const t=run(c,{scale:U*V.k*R,offsetX:-V.x*V.k*R,offsetY:V.y*V.k*R},hid);if(!keep)task=t;try{await t.promise;return c}catch(e){if(e.name==='RenderingCancelledException')return null;throw e}finally{if(task===t)task=null}};
+  D.part=async(V,w,h,R,hid,keep)=>{if(task&&!keep){task.cancel();task=null}const c=document.createElement('canvas');c.width=Math.round(w*R);c.height=Math.round(h*R);const t=run(c,U*V.k*R,-V.x*V.k*R,V.y*V.k*R,hid);if(!keep)task=t;try{await t.promise;return c}catch(e){if(e.name==='RenderingCancelledException')return null;throw e}finally{if(task===t)task=null}};
+  // 画像のPDF：紙面を約250dpiの白黒濃淡にして、別スレッドで寸法線と数字を読み取り、縮尺を割り出す
+  const gray=async(px,G)=>{const c=document.createElement('canvas'),w=c.width=Math.round(G.w*U*px),h=c.height=Math.round(G.h*U*px);await run(c,U*px,0,0,new Set,G).promise;
+    const g=new Uint8Array(w*h),x=c.getContext('2d');for(let y=0;y<h;y+=256){const k=Math.min(256,h-y),d=x.getImageData(0,y,w,k).data;for(let i=0,o=y*w,n=w*k;i<n;i++)g[o+i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;await new Promise(r=>setTimeout(r))}c.width=c.height=0;return{g,w,h,mm:px}};
+  const work=(m,tell,sig,ms)=>new Promise((ok,ng)=>{const k=new Worker('ocr.js'),end=f=>v=>{clearTimeout(t);k.terminate();f(v)},t=setTimeout(()=>end(ng)(Error('time')),ms);if(sig)sig.stop=()=>end(ng)(Error('stop'));k.onerror=e=>end(ng)(Error(e.message||'worker'));k.onmessage=e=>{const d=e.data;if(d.p)tell?.(d.p);else if(d.e)end(ng)(Error(d.e));else end(ok)(d.r)};k.postMessage(m,[m.g.buffer])});
+  // 図面の傾き。水平・垂直の線がそろう角度を探す。{a:補正に必要な回転, sure:はっきりしているか}
+  D.tilt=async sig=>{if(D.L.length>=20)return vtilt(D.L);const m=await gray(Math.min(4,Math.sqrt(4e6/(W*H))),G0);m.job='tilt';return work(m,null,sig,20000)};
+  D.ocr=async(tell,sig,ex)=>{const V0=D.L.length>=20,GE=geo(rot+(V0?0:ex||0)),px=Math.min(10,Math.sqrt(15e6/(GE.w*GE.h*U*U))),R=await work(await gray(px,GE),tell,sig,90000);
+    const q=R.L.map(l=>({p:[l[0]/px,-l[1]/px,l[2]/px,-l[3]/px],c:false})),V=V0?D.L:q;
+    // 紙の傾き（長い線の向き）を数字の向きにもあてる
+    const a=R.L.map(l=>{const dx=l[2]-l[0],dy=l[3]-l[1],n=Math.hypot(dx,dy);return Math.abs(dx)>Math.abs(dy)?[-dy/n,n]:[dx/n,n]}).sort((p,q)=>p[0]-q[0]);let t=0,z=a.reduce((s,v)=>s+v[1],0)/2,sk=0;for(const v of a){t+=v[1];if(t>=z){sk=v[0];break}}
+    const T=R.T.map(t=>({s:[t.s],w:t.w/px,h:t.h/px*1.35,r:(t.v?Math.PI/2:0)+sk,cx:t.x/px,cy:-t.y/px,x:0,y:0})),G=guess({L:V,T,w:W,h:H,pdf:true});
+    const ok=G.sure&&G.n>=3&&(G.n>=4||G.std)&&G.n>=G.of*.2;return{...G,lv:ok?2:0,sure:ok,ocr:true,read:T.length,lines:q.length,ms:R.ms,cand:R.q,sk}};
   D.guess=guess(D);return D}
 // 破線・一点鎖線が1本ずつに分かれているとき、続きの短線を1本の線に戻す（途中の切れ目に吸着しないように）
 function dashes(L){const o=[];for(let i=0;i<L.length;){const a=L[i];let j=i;
@@ -85,6 +101,10 @@ function dashes(L){const o=[];for(let i=0;i<L.length;){const a=L[i];let j=i;
       if(j-i>=3){const p=[a.p[0],a.p[1],ex,ey];o.push({...a,p,b:box(p)});i=j+1;continue}}
     for(;i<=j;i++)o.push(L[i])}
   return o}
+// 線のデータから傾きを求める：長さの重みで、最も多い向き（90度ごと）を探す
+function vtilt(L){const B=new Float64Array(9000);let T=0;for(const l of L){if(l.crv)continue;const p=l.p,n=p.length,e=l.c?n:n-2;if(n>60)continue;for(let i=0;i<e;i+=2){const j=(i+2)%n,x=p[j]-p[i],y=p[j+1]-p[i+1],d=Math.hypot(x,y);if(d<2)continue;let a=Math.atan2(y,x)*180/Math.PI;a-=Math.round(a/90)*90;B[Math.min(8999,Math.floor((a+45)*100))]+=d;T+=d}}
+  const sum=(c,r)=>{let s=0;for(let i=Math.max(0,c-r);i<=Math.min(8999,c+r);i++)s+=B[i];return s};let b=0,m=0;for(let c=3000;c<=6000;c++){const s=sum(c,4);if(s>m){m=s;b=c}}let w=0,q=0;for(let i=b-4;i<=b+4;i++){w+=B[i]*((i+.5)/100-45);q+=B[i]}const a=q?w/q:0;
+  return{a:-a*Math.PI/180,sure:Math.abs(a)>=.4&&m>T*.35&&sum(4500,10)<m*.25}}
 function dark(a){const l=(.3*a[0]+.59*a[1]+.11*a[2])/255,f=l>.72?.62/l:1;return`rgb(${[...a].slice(0,3).map(x=>Math.round(x*f))})`}
 
 /* 縮尺の判定：寸法値（数字）と、その文字に沿う線・両脇の引出線の間隔を比べて多数決 */
@@ -96,7 +116,7 @@ function nums(T){const P=[],O=[];for(const t of T){const s=nk(t.s[0]).replace(/\
       const m=(x0+x1)/2;O.push({...t,q,cx:t.cx+m*t.c,cy:t.cy+m*t.n})}
   return O.map(t=>{const v=/^[(（]?[WHDL@=φ]{0,2}(\d{1,3}(?:,\d{3})+|\d{2,6})(\.\d+)?(?:mm)?[)）]?$/i.exec(t.q);return v?{...t,v:+(v[1].replace(/,/g,'')+(v[2]||''))}:null}).filter(t=>t&&t.v>=50&&t.v<=300000).slice(0,400)}
 // 図面の縮尺表記。「1/50(A1)　1/100(A3)」は、このPDFの用紙に合う方を使う。勾配の 1/100 などは除く
-function note(D){const P=D.pdf?paper(D.w,D.h).slice(0,2):'',side=n=>ISO.find(q=>q[0]===n)?.[1],W=new Map;let hit=0;
+function note(D){const P=D.pdf?paper(D.pw||D.w,D.ph||D.h).slice(0,2):'',side=n=>ISO.find(q=>q[0]===n)?.[1],W=new Map;let hit=0;
   for(const t of D.T){const s=nk(t.s[0]);if(/勾配|スロープ|水平|以上|以下|i\s*=/.test(s))continue;
     const sc=[...s.matchAll(/(?:^|[^\d\/.])1\s*[\/:]\s*(\d{1,4})(?![\d\/.])/g)].map(m=>+m[1]).filter(v=>v>1&&STD.includes(v));if(!sc.length)continue;
     const pp=[...s.matchAll(/[AB][0-4](?!\d)/g)].map(m=>m[0]);
@@ -120,7 +140,7 @@ function guess(D){
   const all=votes.flatMap((v,i)=>v.filter(r=>r[0]>.8&&r[0]<6000).map(r=>[r[0],i,r[1]])).sort((a,b)=>a[0]-b[0]);
   const cl=[];for(let i=0;i<all.length;i++){const ids=new Set,rs=[],lg=[];for(let j=i;j<all.length&&all[j][0]<=all[i][0]*1.006;j++){ids.add(all[j][1]);rs.push(all[j][0]);if(all[j][2]>20)lg.push(all[j][0])}cl.push({n:ids.size,r:rs[rs.length>>1],lg})}
   cl.sort((a,b)=>b.n-a.n);const b=cl[0];if(!b)return{wr,n:0,of:N.length,r:wr,lv:wr?1:0};const s2=cl.find(c=>Math.abs(c.r/b.r-1)>.02);
-  const sd=STD.find(x=>Math.abs(x/b.r-1)<.006),own=wr&&cl.find(c=>Math.abs(c.r/wr-1)<.006),sure=b.n>=3&&b.n>=1.6*(s2?.n||0)&&(sd||b.n>=6);
+  const sd=STD.find(x=>Math.abs(x/b.r-1)<.006),own=wr&&cl.find(c=>Math.abs(c.r/wr-1)<.006),sure=b.n>=3&&b.n>=1.6*(s2?.n||0)&&(sd||b.n>=6||b.n>=4&&b.n>=N.length*.6&&b.n>=2*(s2?.n||0));
   // 長い寸法（紙の上で20mm超）がそろってわずかにずれているなら、書き出し時の伸び縮みとして補正する
   const g=b.lg,q=f=>g[Math.min(g.length-1,Math.floor(g.length*f))];let fit=0;if(g.length>=5){const md=q(.5),sp=(q(.75)-q(.25))/md;if(sp<.0006)fit=md}
   let R0=sd||fit||b.r,adj=0;if(sd&&fit&&Math.abs(fit/sd-1)>.00025){R0=fit;adj=fit/sd-1}

@@ -6,7 +6,7 @@ let D=null,S=null,doc=null,W=1,H=1,R=1,V={x:0,y:0,k:1},hid=new Set;
 let P=null,full=null,hi=null,ldn=0;
 let ask=null,ms=[],cur=[],tool='dist',hov=null,hist=[],fut=[],slow=0,sel=-1;
 const opt=ls.get('opt',{snap:true,ortho:false,d:true,t:true,f:true,m:true});
-let shift=false;const ortho=()=>opt.ortho||shift; // shiftを押している間だけ直交
+let cal=null,ocrJob=null,shift=false;let lev=null;const ortho=()=>(opt.ortho||shift)&&tool!=='lev'; // shiftを押している間だけ直交
 const u=()=>doc?.factor||D?.unit||1;
 
 /* ---- 保存（この端末の中） ---- */
@@ -14,7 +14,7 @@ const dbp=new Promise(r=>{try{const q=indexedDB.open('dxf-measure',1);q.onupgrad
 const idb=async(m,f)=>{const d=await dbp;if(!d)return null;return new Promise(r=>{try{const q=f(d.transaction('docs',m).objectStore('docs'));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})};
 const docs=async()=>(await idb('readonly',s=>s.getAll())||[]).sort((a,b)=>b.t-a.t);
 let svT=0;
-function save(now){if(!doc)return;clearTimeout(svT);const d=doc;d.ms=ms;d.wl=wl;d.view={cx:V.x+W/2/V.k,cy:V.y-H/2/V.k,w:W/V.k};d.hid=[...hid];if(d.page)(d.per=d.per||{})[d.page]={ms,wl,view:d.view,hid:d.hid,factor:d.factor,auto:d.auto};const go=()=>{d.t=Date.now();idb('readwrite',s=>s.put(d))};now?go():svT=setTimeout(go,500)}
+function save(now){if(!doc)return;clearTimeout(svT);const d=doc;d.ms=ms;d.wl=wl;d.view={cx:V.x+W/2/V.k,cy:V.y-H/2/V.k,w:W/V.k};d.hid=[...hid];if(d.page)(d.per=d.per||{})[d.page]={ms,wl,view:d.view,hid:d.hid,factor:d.factor,auto:d.auto,og:d.og,rot:d.rot,tl:d.tl};const go=()=>{d.t=Date.now();idb('readwrite',s=>s.put(d))};now?go():svT=setTimeout(go,500)}
 
 /* ---- 座標 ---- */
 const sx=x=>(x-V.x)*V.k,sy=y=>(V.y-y)*V.k,wx=x=>x/V.k+V.x,wy=y=>V.y-y/V.k;
@@ -85,7 +85,9 @@ const snapS=()=>JSON.stringify({ms,cur,tool,wl});
 function push(){hist.push(snapS());if(hist.length>80)hist.shift();fut=[];}
 function rest(s){palI=-1;const o=JSON.parse(s);ms=o.ms;cur=o.cur;wl=o.wl||null;ask=null;if(cur.length&&o.tool)tool=o.tool;hov=null;sel=-1;ui();save()}
 function add(k,p,h){const n=ms.filter(m=>m.k===k).length+1;let nm=KN[k]+n,i=n;while(ms.some(m=>m.n===nm))nm=KN[k]+(++i);ms.push({k,p,h,n:nm});cur=[];sel=ms.length-1}
-function place(pt){push();const q=ortho()&&cur.length&&!pt.close?orth(cur.at(-1),pt):[pt.x,pt.y];
+function place(pt){if(tool==='lev'){const q=[pt.x,pt.y];if(!cur.length)cur=[q];else if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k>=20){const a=cur[0];cur=[];levelBy(a,q);return}ui();return}
+  if(tool==='cal'){const q=ortho()&&cur.length?orth(cur[0],pt):[pt.x,pt.y];if(!cur.length){cal={p:null};cur=[q]}else if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k>=3){cal={p:[cur[0],q]};cur=[]}ui();if(cal.p)$('cv').focus({preventScroll:true});return}
+  push();const q=ortho()&&cur.length&&!pt.close?orth(cur.at(-1),pt):[pt.x,pt.y];
   if(tool==='dist'){if(cur.length){if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k<1){hist.pop();return}add('dist',[cur[0],q])}else cur=[q]}
   else if(tool==='area'&&cur.length>2&&Math.hypot(sx(q[0])-sx(cur[0][0]),sy(q[1])-sy(cur[0][1]))<3)add('area',cur);
   else if(cur.length&&Math.hypot(q[0]-cur.at(-1)[0],q[1]-cur.at(-1)[1])*V.k<1){if(tool==='chain'&&cur.length>1)add('chain',cur);else hist.pop()}
@@ -145,10 +147,12 @@ function axes(x){if(!wl?.on)return;x.save();x.beginPath();for(const l of wl.L){x
 function markJoin(x,m,on){const v=val(m),[fl,col]=PAL[m.c],G=v.U.map(g=>g.map(c=>c.map(p=>[sx(p[0]),sy(p[1])])));x.lineJoin='round';x.beginPath();for(const g of G)for(const c of g){c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
   x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();for(const g of G)for(const c of g)if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
   G.forEach((g,i)=>{const[cx,cy]=inside(g[0]),X=g[0].map(p=>p[0]),w=Math.max(...X)-Math.min(...X);if(!i)tag(x,w<m.n.length*13+30?v.n+' '+v.u:`${v.n} ${v.u}\n${m.n}`,cx,cy,1,0,col);else if(w>m.n.length*13+20)tag(x,m.n+'に含む',cx,cy,0,0,col)})}
-function marks(x){axes(x);if(opt.m){const a=ask&&ms.find(z=>z.id===ask.id),ag=a&&!ask.rm&&grp(a),on=(m,i)=>i===sel||m===ag||m===a;
+function calMark(x){if(!cal?.p)return;const[a,b]=cal.p.map(p=>[sx(p[0]),sy(p[1])]),n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=(b[1]-a[1])/n*9,v=(b[0]-a[0])/n*9;x.lineWidth=3;x.strokeStyle='#0b63c9';x.beginPath();x.moveTo(...a);x.lineTo(...b);for(const p of[a,b]){x.moveTo(p[0]-u,p[1]+v);x.lineTo(p[0]+u,p[1]-v)}x.stroke();tag(x,'ここの寸法は？',(a[0]+b[0])/2,(a[1]+b[1])/2-18,1,0,'#0b63c9')}
+function marks(x){axes(x);calMark(x);if(opt.m){const a=ask&&ms.find(z=>z.id===ask.id),ag=a&&!ask.rm&&grp(a),on=(m,i)=>i===sel||m===ag||m===a;
     const D1=(m,i)=>m.k==='sum'?markJoin(x,m,on(m,i)):m.k==='area'&&grp(m)&&!on(m,i)?0:m===a&&ag?0:mark(x,m,on(m,i));const ln=m=>m.k==='dist'||m.k==='chain';ms.forEach((m,i)=>on(m,i)||ln(m)||D1(m,i));ms.forEach((m,i)=>on(m,i)&&m.k==='sum'&&D1(m,i));ms.forEach((m,i)=>on(m,i)&&m.k==='area'&&D1(m,i));
     ms.forEach((m,i)=>ln(m)&&!on(m,i)&&D1(m,i));ms.forEach((m,i)=>ln(m)&&on(m,i)&&D1(m,i))} // 距離の寸法は面積より手前
-  const p=live();if(p.length)mark(x,{k:tool==='area'&&p.length>2?'area':p.length>2?'chain':'dist',p,c:tool==='area'?nextC():null},1,1)}
+  const p=live();if(p.length&&tool==='lev'){if(p.length>1){const[a,b]=p.map(q=>[sx(q[0]),sy(q[1])]),h=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);x.lineWidth=1.5;x.strokeStyle='#0b63c9';x.setLineDash([6,5]);x.beginPath();if(h){x.moveTo(0,a[1]);x.lineTo(W,a[1])}else{x.moveTo(a[0],0);x.lineTo(a[0],H)}x.stroke();x.setLineDash([]);x.lineWidth=3;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}
+  else if(p.length)mark(x,{k:tool==='area'&&p.length>2?'area':p.length>2?'chain':'dist',p,c:tool==='area'?nextC():null},1,1)}
 function glyph(x,s,X,Y){x.lineWidth=2.5;x.strokeStyle='#0b63c9';x.beginPath();const r=8;
   if(s.k==='端点'||s.k==='芯の端'||s.close)x.rect(X-r,Y-r,2*r,2*r);else if(s.k==='中点'){x.moveTo(X,Y-r);x.lineTo(X+r,Y+r*.8);x.lineTo(X-r,Y+r*.8);x.closePath()}else if(s.k==='交点'||s.k==='芯の交点'){x.moveTo(X-r,Y-r);x.lineTo(X+r,Y+r);x.moveTo(X+r,Y-r);x.lineTo(X-r,Y+r)}else if(s.k==='中心')x.arc(X,Y,r,0,7);else if(s.k==='垂線'||s.k==='芯へ垂線'){x.moveTo(X-r,Y-r);x.lineTo(X-r,Y+r);x.lineTo(X+r,Y+r);x.moveTo(X-r,Y);x.lineTo(X,Y);x.lineTo(X,Y+r)}else{x.moveTo(X-12,Y);x.lineTo(X+12,Y);x.moveTo(X,Y-12);x.lineTo(X,Y+12)}x.stroke()}
 function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;marks(xo);
@@ -159,15 +163,15 @@ function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;
 function loupe(X,Y,s){const r=Math.min(74,W*.2),z=2.5;let cx=hov.px,cy=hov.py-r-58;if(cy<r+6){cy=Math.max(r+6,hov.py);cx=hov.px<W/2?hov.px+r+64:hov.px-r-64}cx=Math.min(W-r-6,Math.max(r+6,cx));
   xo.save();xo.beginPath();xo.arc(cx,cy,r,0,7);xo.clip();xo.translate(cx-r,cy-r);const o=V;V={k:o.k*z,x:wx(X)-r/o.k/z,y:wy(Y)+r/o.k/z};scene(xo,V,2*r,2*r,1);marks(xo);glyph(xo,s,r,r);V=o;xo.restore();
   xo.beginPath();xo.arc(cx,cy,r,0,7);xo.lineWidth=3;xo.strokeStyle='#15191b';xo.stroke();if(s.k){xo.font='700 13px '+FONT;const w=xo.measureText(s.k).width+16;xo.fillStyle='#0b63c9';xo.fillRect(cx-w/2,cy+r-24,w,20);xo.fillStyle='#fff';xo.textAlign='center';xo.textBaseline='middle';xo.fillText(s.k,cx,cy+r-13.500)}}
-const HINT={sum:['結合したい面積を順にタップ'],wall:['消したい芯をタップ。足りない壁はタップで足せます'],dist:['1点目をタップ','2点目をタップ'],chain:['測る順に点をタップ','続けてタップ。終わったら「完了」'],area:['角を順にタップ','続けてタップ。始点か「完了」で閉じる']};
-function read(){const p=live();let n='',un='',s='';
+const HINT={lev:['傾き補正：1点目をクリック','傾き補正：2点目をクリック'],cal:['縮尺合わせ：1点目をクリック','縮尺合わせ：2点目をクリック'],sum:['結合したい面積を順にタップ'],wall:['消したい芯をタップ。足りない壁はタップで足せます'],dist:['1点目をタップ','2点目をタップ'],chain:['測る順に点をタップ','続けてタップ。終わったら「完了」'],area:['角を順にタップ','続けてタップ。始点か「完了」で閉じる']};
+function read(){const p=tool==='lev'?[]:live();let n='',un='',s='';if(tool==='lev'){$('rv').hidden=true;$('rs').textContent=HINT.lev[cur.length?1:0];return}
   if(p.length>1&&cur.length){const v=val({k:tool==='area'&&p.length>2?'area':tool==='dist'?'dist':'chain',p});n=v.n;un=v.u;s=v.s}
   else if(cur.length)s=HINT[tool][1];else if(ms[sel]){const v=val(ms[sel]);n=v.n;un=v.u;s=ms[sel].n+'　'+v.s}else s=HINT[tool][0];
   if(D?.pdf&&!doc.factor&&n)s='縮尺が未設定です。紙の上の寸法を表示しています';$('rv').textContent=n;if(n){const e=document.createElement('small');e.textContent=un;$('rv').append(e)}$('rv').hidden=!n;$('rs').textContent=s}
 
 /* ---- 画面部品 ---- */
-function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('tsnap').setAttribute('aria-pressed',opt.snap);$('tortho').setAttribute('aria-pressed',ortho());$('tround').setAttribute('aria-pressed',!!opt.round);$('twall').setAttribute('aria-pressed',!!wl?.on);$('uu').textContent=AU().u;$('tunit').setAttribute('aria-label',`面積の単位。今は${AU().u}`);$('wbar').hidden=!wl?.on||!!cur.length||tool==='sum';sumBar();$('wn').textContent=wl?`壁芯 ${wl.L.length}本`:'';$('wed').setAttribute('aria-pressed',tool==='wall');if(!wl?.on)$('pwall').hidden=true;
-  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('cnt').textContent=ms.length;$('act').hidden=!cur.length;$('done').hidden=tool==='dist';$('back').hidden=tool==='dist';$('done').disabled=cur.length<(tool==='area'?3:2);$('clear').disabled=$('copy').disabled=!ms.length;
+function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('tsnap').setAttribute('aria-pressed',opt.snap);$('tortho').setAttribute('aria-pressed',ortho());$('tround').setAttribute('aria-pressed',!!opt.round);$('twall').setAttribute('aria-pressed',!!wl?.on);$('uu').textContent=AU().u;$('tunit').setAttribute('aria-label',`面積の単位。今は${AU().u}`);$('wbar').hidden=!wl?.on||!!cur.length||tool==='sum'||tool==='cal'||!!lev;calBar();levBar();sumBar();$('wn').textContent=wl?`壁芯 ${wl.L.length}本`:'';$('wed').setAttribute('aria-pressed',tool==='wall');if(!wl?.on)$('pwall').hidden=true;
+  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('cnt').textContent=ms.length;$('act').hidden=!cur.length||tool==='cal'||tool==='lev';$('done').hidden=tool==='dist';$('back').hidden=tool==='dist';$('done').disabled=cur.length<(tool==='area'?3:2);$('clear').disabled=$('copy').disabled=!ms.length;
   $('none').hidden=!!ms.length;const ord=[];ms.forEach((m,i)=>{if(m.k==='area'&&grp(m))return;ord.push(i);if(m.k==='sum')mem(m).forEach(z=>{const j=ms.indexOf(z);if(!ord.includes(j))ord.push(j)})});
   $('rows').replaceChildren(...ord.map(i=>{const m=ms[i],sub=m.k==='area'&&!!grp(m),v=val(m),li=document.createElement('li'),a=document.createElement('input'),d=document.createElement('button'),b=document.createElement('button'),n=document.createElement('b'),un=document.createElement('small'),s=document.createElement('span');
     a.value=m.n;a.id='n'+i;a.setAttribute('aria-label','名前');a.onchange=()=>{push();m.n=a.value.trim()||KN[m.k];ui();save()};
@@ -186,13 +190,13 @@ const side=o=>{$('side').hidden=!o;ls.set('side',o)};
 const pops=['pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));
 const COMMON=[10,20,30,50,60,100,150,200,300,500],fr=f=>'1/'+nf(f,f<20?2:1);
 function info(){const n=Object.values(D.skipped).reduce((a,b)=>a+b,0),f=doc.factor&&doc.factor!==D.unit;$('fname').textContent=doc.name;
-  $('finfo').textContent=D.pdf?`PDF　${PDFX.paper(D.w,D.h)}`:(f?(doc.auto?'寸法値から縮尺を判定':'縮尺を調整済み'):D.unitKnown?'実寸':'単位の記録なし。mmとして表示')+(n?`　読めない図形 ${n}個`:'');
+  $('finfo').textContent=D.pdf?`PDF　${PDFX.paper(D.pw,D.ph)}`+(D.rot?`　傾き補正 ${deg(D.rot)}`:''):(f?(doc.auto?'寸法値から縮尺を判定':'縮尺を調整済み'):D.unitKnown?'実寸':'単位の記録なし。mmとして表示')+(n?`　読めない図形 ${n}個`:'');
   $('sct').textContent=D.pdf?(doc.factor?fr(doc.factor):'未設定'):f?(doc.auto&&doc.factor>=2?fr(doc.factor):'調整済み'):'実寸';$('scale').classList.toggle('est',doc.auto>1&&!!doc.factor);$('scale').classList.toggle('bad',!!D.pdf&&!doc.factor);$('scale').hidden=false;
   $('pages').hidden=!(P&&P.n>1);if(P){$('pno').textContent=`${doc.page} / ${P.n}`;$('pp').disabled=doc.page<=1;$('pn').disabled=doc.page>=P.n}}
-function scalePop(){const g=D.guess,m=ms.filter(m=>m.k==='dist').at(-1);$('spdf').hidden=!D.pdf;
+function scalePop(){if(D.pdf){$('lvt').textContent=D.rot?`今は ${deg(D.rot)} 補正しています。`:'図面が傾いているときは、水平になるはずの線を2点で選ぶと、まっすぐに直せます。';$('lv0').hidden=!D.rot}const g=D.guess,m=ms.filter(m=>m.k==='dist').at(-1);$('spdf').hidden=!D.pdf;
   if(D.pdf){let t;const a=doc.auto,of=g.wr&&Math.abs(g.wr/g.r-1)>.02;
-    if(!doc.factor)t='この図面には縮尺の手がかりがありませんでした。縮尺を選ぶか、下の「2点で合わせる」を使ってください。';
-    else{t=`今は ${fr(doc.factor)} です。`+(a===1?`図面の寸法 ${g.n}か所と線の長さが一致しました。`+(of?`図面の表記は 1/${g.wr} ですが、拡大・縮小して書き出されたPDFのようです。`:'')+(g.adj?`書き出し時のわずかな伸び縮み（${(Math.abs(g.adj)*100).toFixed(2)}%）も補正しています。`:''):
+    if(!doc.factor)t=ocrJob?'縮尺を自動で調べています。お待ちください。':'縮尺を自動で判定できませんでした。縮尺を選ぶか、下の「2点を指定する」を使ってください。';
+    else{t=`今は ${fr(doc.factor)} です。`+(a===1?`${g.ocr?'画像から読み取った':'図面の'}寸法 ${g.n}か所と線の長さが一致しました。`+(of?`図面の表記は 1/${g.wr} ですが、拡大・縮小して書き出されたPDFのようです。`:'')+(g.adj?`書き出し時のわずかな伸び縮み（${(Math.abs(g.adj)*100).toFixed(2)}%）も補正しています。`:''):
       a===2?`${g.n?`寸法 ${g.n}か所だけの一致`:'図面の表記'}からの推定です。分かっている寸法を1か所測って確かめてください。`:a===3?'ほかのページと同じ縮尺にした推定です。分かっている寸法を1か所測って確かめてください。':'手動で決めた縮尺です。')}
     $('sev').textContent=t;
     const gv=doc.factor||g.r||50,o=[...COMMON.filter(v=>Math.abs(v/gv-1)>.006),gv].sort((a,b)=>a-b);$('spick').replaceChildren(...o.map(v=>{const b=document.createElement('button');b.textContent=fr(v);b.setAttribute('aria-pressed',!!doc.factor&&Math.abs(doc.factor/v-1)<1e-6);b.onclick=()=>setScale(v);return b}))}
@@ -242,23 +246,57 @@ function wallTap(px,py){const X=wx(px),Y=wy(py);let b=-1,bd=14/V.k;wl.L.forEach(
 
 /* ---- 図面を開く ---- */
 const ERR={DWG:'DWGはこのページでは読めません。Vectorworksの「取り出す」で、DXF形式を選んで書き出してください。',EMPTY:'この図面には、測れる線がありませんでした。デザインレイヤを書き出しているか確認してください。',PASS:'パスワードのかかったPDFは開けません。パスワードなしで書き出してください。',BADPDF:'PDFを読み込めませんでした。ファイルが壊れていないか確認してください。',NET:'PDFの読み取り機能を取得できませんでした。通信状態を確認して、もう一度開いてください。'};
-const keep=d=>{const q=d.per?.[d.page];d.ms=q?.ms||[];d.wl=q?.wl;d.view=q?.view;d.hid=q?.hid;d.factor=q?.factor;d.auto=q?.auto};
+const keep=d=>{const q=d.per?.[d.page];d.ms=q?.ms||[];d.wl=q?.wl;d.view=q?.view;d.hid=q?.hid;d.factor=q?.factor;d.auto=q?.auto;d.og=q?.og;d.rot=q?.rot;d.tl=q?.tl};
 async function load(d){const me=++ldn;let N,q=null,f=null;
-  try{if(PDFX.isPdf(d.bytes)){q=await PDFX.open(d.bytes);d.page=Math.min(d.page||1,q.n);keep(d);N=await q.page(d.page);f=await N.full(hids(N,d))}else N=DXF.read(d.bytes.slice(0))}
+  try{if(PDFX.isPdf(d.bytes)){q=await PDFX.open(d.bytes);d.page=Math.min(d.page||1,q.n);keep(d);N=await q.page(d.page,d.rot);f=await N.full(hids(N,d))}else N=DXF.read(d.bytes.slice(0))}
   catch(e){console.error(e);if(me!==ldn)return false;$('toast').hidden=true;msg(ERR[e.message]||'図面として読めませんでした。Vectorworksから書き出した DXF か PDF を選んでください。');if(!D)$('rs').textContent='右上の「開く」から図面を選んでください';return false}
   if(me!==ldn){q?.close();return false}
   clearTimeout(svT);if(P)P.close();P=q;show(N,d,f);return true}
 const hids=(N,d)=>new Set(d.hid||N.layers.map((l,i)=>l.on?-1:i).filter(i=>i>=0));
 // 自動判定：寸法値と線の一致＝確定(1)、表記など＝推定(2)、同じPDFの別ページ＝推定(3)
-function autoScale(N,d){const g=N.guess;delete d.factor;d.auto=0;if(g.lv){d.factor=g.r;d.auto=g.lv===2?1:2}else if(N.pdf){const q=Object.values(d.per||{}).find(q=>q.factor&&q.auto!==3);if(q){d.factor=q.factor;d.auto=3}}}
-function tellScale(){const g=D.guess;if(!doc.factor)return D.pdf?toast('縮尺の手がかりがない図面です。寸法の分かる2点を測り、「縮尺」に実際の寸法を入れてください',7000):$('toast').hidden=true;
-  if(doc.auto===1)toast(`縮尺を ${fr(doc.factor)} と判定しました（寸法 ${g.n}か所が一致）`,5000);else if(doc.auto)toast(`縮尺を ${fr(doc.factor)} と推定しました（${doc.auto===3?'ほかのページと同じ':g.n?'寸法から':'図面の表記から'}）。分かっている寸法を1か所測って確かめてください`,7000);else $('toast').hidden=true}
-function show(N,d,f){$('empty').hidden=true;D=N;full=f;hi=null;doc=d;ms=d.ms||[];wl=d.wl||null;wp=null;if(tool==='wall')tool='dist';cur=[];hov=null;hist=[];fut=[];sel=-1;palI=-1;ask=null;bv=null;slow=0;hid=hids(N,d);shut();build();
+function autoScale(N,d){if(N.pdf&&N.guess.lv<2&&d.og?.lv===2)N.guess=d.og;const g=N.guess;delete d.factor;d.auto=0;if(g.lv){d.factor=g.r;d.auto=g.lv===2?1:2}else if(N.pdf){const q=Object.values(d.per||{}).find(q=>q.factor&&q.auto!==3);if(q){d.factor=q.factor;d.auto=3}}}
+function tellScale(){const g=D.guess;if(!doc.factor)return D.pdf?openCal(true):$('toast').hidden=true;
+  if(doc.auto===1)toast(`縮尺を ${fr(doc.factor)} と判定しました（${g.ocr?'画像から読んだ':''}寸法 ${g.n}か所が一致）${g.ocr&&D.L.length<20?'。画像のPDFは線に吸着しないので、拡大してタップしてください':''}`,g.ocr?7000:5000);else if(doc.auto)toast(`縮尺を ${fr(doc.factor)} と推定しました（${doc.auto===3?'ほかのページと同じ':g.n?'寸法から':'図面の表記から'}）。分かっている寸法を1か所測って確かめてください`,7000);else $('toast').hidden=true}
+// 文字のデータがないPDF：画像から寸法を読んで縮尺を割り出す。だめなら2点と寸法を入れてもらう
+async function readScale(N,d){const me=ocrJob={};let g=null;const say=s=>me===ocrJob&&toast((N.img>.3?'画像のPDFです。':'')+s+'…',95000);say('縮尺を自動で調べています');
+  try{await new Promise(r=>setTimeout(r,60));g=await N.ocr(say,me,d.ta)}catch(e){if(e.message==='stop')return;console.warn(e)}
+  if(me!==ocrJob||D!==N)return;ocrJob=null;if(g)d.og=g;if(d.factor&&!d.auto){$('toast').hidden=true;return} // 待つ間に手動で決めた
+  if(g?.lv===2){N.guess=g;d.factor=g.r;d.auto=1;rewall()}info();if(!$('pscale').hidden)scalePop();ui();save();tellScale()}
+/* ---- 傾き補正（PDF） ---- */
+const deg=a=>(Math.abs(a)*180/Math.PI).toFixed(2)+'°';
+// 縮尺を調べる前に傾きを見る。はっきり傾いているときだけ確認する
+async function tiltCheck(N,d){const me=ocrJob={};let t=null;if(N.L.length<20)toast('図面の傾きを調べています…',30000);
+  try{t=await N.tilt(me)}catch(e){if(e.message==='stop')return;console.warn(e)}
+  if(me!==ocrJob||D!==N)return;ocrJob=null;d.ta=t?.a||0;if(!t?.sure){d.tl=1;scaleStep(N,d);return}
+  $('toast').hidden=true;lev={ask:true,a:t.a,next:true};cur=[];hov=null;shut();ui()}
+function levPick(){lev={...(lev||{}),ask:false};tool='lev';cur=[];hov=null;sel=-1;ask=null;cal=null;shut();ui()}
+// 補正しない・やめる
+function levSkip(sw){const nx=lev?.next;lev=null;cur=[];hov=null;if(tool==='lev')tool='dist';doc.tl=1;ui();save();if(nx)scaleStep(D,doc);else if(sw!==true&&!doc.factor)openCal(false)}
+function levelBy(a,b){let t=Math.atan2(b[1]-a[1],b[0]-a[0]);t-=Math.round(t/(Math.PI/2))*Math.PI/2;if(Math.abs(t)>Math.PI/9){ui();return toast('傾きが20度を超えています。水平か垂直になるはずの線を選んでください',3500)}level((D.rot||0)-t)}
+// 図面を回し、測った点や壁芯も同じだけ回す。縮尺は変わらない
+async function level(rot){const N0=D,d=doc,me=++ldn;if(Math.abs(rot)<2e-4)rot=0;ocrJob?.stop?.();ocrJob=null;toast('傾きを補正しています…',60000);
+  try{const N=await P.page(d.page,rot),f=await N.full(hids(N,d));if(me!==ldn)return;const t=rot-(N0.rot||0),c=Math.cos(t),n=Math.sin(t),m=p=>{const x=p[0]-N0.w/2,y=p[1]+N0.h/2;return[x*c-y*n+N.w/2,x*n+y*c-N.h/2]};
+    d.ms=ms.map(z=>z.p?{...z,p:z.p.map(m),...(z.h?{h:z.h.map(q=>q.map(m))}:{})}:z);d.wl=wl?{...wl,L:wl.L.map(l=>({...l,a:m(l.a),b:m(l.b)}))}:null;d.view=null;d.rot=rot;d.tl=1;d.ta=0;d.hid=[...hid];if(d.og?.lv!==2)delete d.og;uc.clear();lev=null;
+    show(N,d,f);save();const s=rot?`傾きを ${deg(rot)} 補正しました`:'傾き補正を取り消しました';if(!ocrJob&&tool!=='cal')toast(s+(doc.factor?`。縮尺は ${fr(doc.factor)} です`:''),4500)}
+  catch(e){console.error(e);$('toast').hidden=true;msg('傾きを補正できませんでした。')}}
+function levBar(){$('lev').hidden=!lev;if(!lev)return;const k=lev.ask,t=lev.a&&Math.abs(lev.a)>1e-3;$('lev').classList.toggle('ask',!!k);
+  $('lm').textContent=k?`図面が約${(Math.abs(lev.a)*180/Math.PI).toFixed(1)}°傾いています。傾き補正しますか？`:'水平になるはずの線の、両端の2点をクリックして下さい。';
+  $('ls').textContent=k?'水平にしたい線の2点を選ぶと、図面をまっすぐに直します。':(cur.length?'2点目をクリック':'1点目をクリック')+'（長い線ほど正確です。垂直の線でも直せます）';
+  $('lp').hidden=!k;$('la').hidden=!t;$('la').textContent=t?`自動で直す（${deg(lev.a)}）`:'';$('lx').textContent=k?'補正しない':'やめる'}
+function openCal(fail){tool='cal';cal={p:null,fail:!!fail};cur=[];hov=null;sel=-1;ask=null;shut();$('toast').hidden=true;$('cv').value='';ui()}
+function closeCal(){cal=null;cur=[];hov=null;if(tool==='cal')tool='dist';ui()}
+function calBar(){const on=tool==='cal';$('cal').hidden=!on;if(!on)return;if(cal?.fail!=null)$('cm').textContent=cal.fail?'このPDFは自動での縮尺設定が出来ませんでした。2点をクリックし、寸法を手動で入れて下さい。':'寸法の分かる2点をクリックし、寸法を入れて下さい。';
+  $('cs').textContent=cur.length?'2点目をクリック':cal?.p?'この2点の間の実際の寸法を入れて下さい':'1点目をクリック（長い寸法ほど正確です）';$('cs').classList.toggle('ok',!!cal?.p)}
+function calOk(){if(!cal?.p)return toast(cur.length?'2点目をクリックしてください':'先に、寸法の分かる2点をクリックしてください');const v=num($('cv').value);if(!(v>0))return toast('実際の寸法を数字で入れてください');
+  doc.factor=v/len(cal.p);doc.auto=0;rewall();$('cv').blur();info();closeCal();save();toast(`縮尺を ${fr(doc.factor)} に合わせました。別の寸法も1か所測って確かめてください`,5000)}
+function show(N,d,f){$('empty').hidden=true;D=N;full=f;hi=null;doc=d;ms=d.ms||[];wl=d.wl||null;wp=null;if(tool==='wall'||tool==='cal'||tool==='lev')tool='dist';cal=lev=null;ocrJob?.stop?.();ocrJob=null;cur=[];hov=null;hist=[];fut=[];sel=-1;palI=-1;ask=null;bv=null;slow=0;hid=hids(N,d);shut();build();
   if(!N.pdf)N.guess=PDFX.dxfScale(N);if(!d.factor||d.auto)autoScale(N,d);
   info();const v=d.view;if(v){V.k=W/v.w;V.x=v.cx-W/2/V.k;V.y=v.cy+H/2/V.k}else fit(d.box||D.box,N.pdf?.02:.06);ui();draw();
-  if(N.pdf){if(N.L.length<20&&N.img>.3)msg('このPDFは画像（スキャン）のようで、線に吸着できません。縮尺を合わせれば、手で点を置いて測ることはできます。');
-    if(ms.length&&d.factor)$('toast').hidden=true;else tellScale()}else if(d.auto&&!ms.length)tellScale()}
-async function turn(n){if(!P||n<1||n>P.n)return;save(true);const me=++ldn,d=doc;toast('読み込んでいます…',60000);try{const N=await P.page(n);const o=d.page;d.page=n;keep(d);const f=await N.full(hids(N,d));if(me!==ldn){d.page=o;return}$('toast').hidden=true;show(N,d,f);save()}catch(e){console.error(e);$('toast').hidden=true;msg('このページを読み込めませんでした。')}}
+  if(N.pdf){if(!d.tl&&!d.rot&&!d.og&&(!d.factor||d.auto))tiltCheck(N,d);else scaleStep(N,d)}
+  else if(d.auto&&!ms.length)tellScale()}
+function scaleStep(N,d){if(N.guess.lv<2&&(!d.factor||d.auto>1)&&!d.og&&(N.img>.3||N.guess.of<3))return readScale(N,d);
+  if(ms.length&&d.factor)$('toast').hidden=true;else tellScale()}
+async function turn(n){if(!P||n<1||n>P.n)return;save(true);const me=++ldn,d=doc;toast('読み込んでいます…',60000);try{const N=await P.page(n,d.per?.[n]?.rot);const o=d.page;d.page=n;keep(d);const f=await N.full(hids(N,d));if(me!==ldn){d.page=o;return}$('toast').hidden=true;show(N,d,f);save()}catch(e){console.error(e);$('toast').hidden=true;msg('このページを読み込めませんでした。')}}
 async function take(f){if(!f)return;shut();toast('読み込んでいます…',60000);await new Promise(r=>setTimeout(r,30));try{const bytes=await f.arrayBuffer(),old=(await docs()).find(x=>x.name===f.name);save(true);if(await load({name:f.name,bytes,ms:old?.ms,wl:old?.wl,factor:old?.factor,auto:old?.auto,per:old?.per,page:old?.page})){save(true);if(ms.length)toast('前回の計測も表示しました');else if(!D.pdf&&!doc.auto)toast('開きました');const a=await docs();for(const x of a.slice(12))idb('readwrite',s=>s.delete(x.name))}}catch(e){console.error(e);$('toast').hidden=true;msg('ファイルを読み込めませんでした。もう一度選んでください。')}}
 async function sample(){const r=await fetch('sample.json');if(!r.ok)throw 0;const[s]=await r.json(),b=atob(s.data),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return{name:s.name,bytes:a.buffer,ms:s.ms,box:s.box}}
 async function recent(){const a=await docs(),o=$('recent');o.replaceChildren(...a.map(x=>{const b=document.createElement('button');b.className='f';b.textContent=x.name+(x.ms?.length?`（計測${x.ms.length}件）`:'');b.onclick=async()=>{shut();if(x.name===doc?.name)return;save(true);toast('読み込んでいます…',60000);if(await load(x)){if(!D.pdf)$('toast').hidden=true;save()}};return b}));$('rh').hidden=!a.length}
@@ -301,8 +339,10 @@ addEventListener('keyup',e=>{if(e.key==='Shift')setShift(false)});addEventListen
 addEventListener('keydown',e=>{if(e.target.matches?.('input'))return;if(e.key==='Shift')setShift(true);if(e.key==='Escape'){shut();cancel()}else if(e.key==='Enter'&&!e.target.matches('button'))finish();else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}});
 
 /* ---- ボタン ---- */
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;cur=[];hov=null;sel=-1;ask=null;ui();if(tool==='sum'&&ms.filter(m=>m.k==='area').length<2)toast('先に「面積」で2か所以上を測ってください',3500)});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;cal=null;if(lev)return levSkip(true);cur=[];hov=null;sel=-1;ask=null;ui();if(tool==='sum'&&ms.filter(m=>m.k==='area').length<2)toast('先に「面積」で2か所以上を測ってください',3500)});
 const sw=(k)=>{opt[k]=!opt[k];ls.set('opt',opt);ui();draw()};$('tsnap').onclick=()=>{sw('snap');toast(opt.snap?'端点や交点に吸着します':'吸着しません')};$('tortho').onclick=()=>{sw('ortho');toast(opt.ortho?'水平・垂直の寸法だけを測ります':'斜めも測ります')};
+$('lp').onclick=levPick;$('lx').onclick=()=>levSkip();$('la').onclick=()=>level((D.rot||0)+lev.a);$('lv2').onclick=()=>{lev=null;levPick();const N=D;N.tilt().then(t=>{if(D===N&&lev&&!lev.ask&&Math.abs(t.a)>2e-3&&(t.sure||t.v>0)){lev.a=t.a;levBar()}}).catch(()=>{})};$('lv0').onclick=()=>level(0);
+$('cok').onclick=calOk;$('cv').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)calOk()};$('cno').onclick=closeCal;$('cpick').onclick=()=>{closeCal();scalePop();$('pscale').hidden=false};$('cal2').onclick=()=>openCal(false);
 $('sy').onclick=sumYes;$('sn').onclick=()=>{if(ask)ask=null;else sel=-1;ui()};$('twall').onclick=wallBtn;$('wed').onclick=()=>{tool=tool==='wall'?'dist':'wall';cur=[];hov=null;sel=-1;ui()};
 $('wth').onclick=()=>{shut('pwall');$('w0').value=wl.t0;$('w1').value=wl.t1;$('pwall').hidden=!$('pwall').hidden};
 $('wgo').onclick=()=>{const a=num($('w0').value),b=num($('w1').value);if(!(a>=10&&b>a&&b<=1000))return toast('厚さは 10〜1000 mm で、小さい方から入れてください');shut();wallScan(a,b)};
@@ -342,6 +382,7 @@ if('serviceWorker'in navigator&&isSecureContext){const sw=navigator.serviceWorke
     g.addEventListener('updatefound',()=>{const w=g.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&had&&Date.now()-t0<8000&&!cur.length&&!hist.length)w.postMessage('skip');if(w.state==='activated'&&!had)setTimeout(()=>toast('保存しました。次からは電波がなくても開けます',4500),900)})})}).catch(e=>console.warn(e));
   sw.addEventListener('controllerchange',()=>{if(!had||rl)return;if(cur.length||hist.length)return;rl=1;try{sessionStorage.setItem('dxfm.up','1')}catch(e){}if(doc)save(true);setTimeout(()=>location.reload(),150)});
   try{if(sessionStorage.getItem('dxfm.up')){sessionStorage.removeItem('dxfm.up');setTimeout(()=>toast('新しい版に更新しました'),1200)}}catch(e){}
+  sw.ready.then(g=>setTimeout(()=>g.active?.postMessage('ocr'),3000)).catch(()=>{}); // 画像のPDF用の部品も、落ち着いてから端末に保存
   navigator.storage?.persist?.().catch(()=>{})}
 window.__t={get doc(){return doc},get hi(){return hi},get wl(){return wl},get D(){return D},get ms(){return ms},get V(){return V},sx,sy,wx,wy,val,fit,draw,snap,take,set(v){V=v;draw()}};
 }
