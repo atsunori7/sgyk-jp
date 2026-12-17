@@ -135,10 +135,12 @@ function mark(x,m,on,live){const P=m.p.map(p=>[sx(p[0]),sy(p[1])]);if(!P.length)
   x.lineWidth=on?3:2;x.stroke();
   if(P.length<60)for(const p of P){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
   const v=val(m);
-  if(m.k==='area'){if(P.length<3)return;const[cx,cy]=inside(P);const wd=Math.max(...P.map(p=>p[0]))-Math.min(...P.map(p=>p[0]));tag(x,live||wd<m.n.length*13+30?v.n+' '+v.u:`${v.n} ${v.u}\n${m.n}`,cx,cy,1,0,col)}
+  if(m.k==='area'){if(P.length<3)return;const[cx,cy]=inside(P);tag(x,areaTag(v,m1(v.l),live?'':m.n,P,live||on),cx,cy,1,0,col)}
   else{if(P.length<2)return;if(m.k==='chain'&&P.length>2&&P.length<40)for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const t=mm(Math.hypot(m.p[i][0]-m.p[i-1][0],m.p[i][1]-m.p[i-1][1]));if(d>t.length*8+14)seg(x,t,P[i-1],P[i],0,col)}
     if(m.k==='dist')seg(x,v.n,P[0],P[1],1,col);else if(!live){const e=P.at(-1);tag(x,'計 '+v.n,e[0],e[1]-20,1)}}}
 function seg(x,t,a,b,big,col){let r=Math.atan2(b[1]-a[1],b[0]-a[0]);if(r>Math.PI/2+.01)r-=Math.PI;if(r<=-Math.PI/2+.01&&r<-Math.PI/2-.01)r+=Math.PI;if(Math.abs(r-Math.PI/2)<.02)r=-Math.PI/2;const d=Math.hypot(b[0]-a[0],b[1]-a[1]),o=d<t.length*9+24?20:0;tag(x,t,(a[0]+b[0])/2+Math.sin(r)*o,(a[1]+b[1])/2-Math.cos(r)*o,big,r,col)}
+// 面積の下に周長を小さく書く。狭い所では名前、次に周長の順に省く
+function areaTag(v,per,n,P,all){const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y),t=`周長 ${per} m`,o=[`${v.n} ${v.u}`];if(all||(w>=t.length*6.6+6&&h>=44)){o.push(t);if(n&&w>=n.length*13+30&&h>=64)o.push(n)};return o.join('\n')}
 function inside(P){let A=0,X=0,Y=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=a[0]*b[1]-b[0]*a[1];A+=c;X+=(a[0]+b[0])*c;Y+=(a[1]+b[1])*c}if(Math.abs(A)<1e-6)return P[0];X/=3*A;Y/=3*A;if(inP(P,X,Y))return[X,Y];
   const xs=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]>Y)!==(b[1]>Y))xs.push((b[0]-a[0])*(Y-a[1])/(b[1]-a[1])+a[0])}xs.sort((a,b)=>a-b);let w=0,r=[X,Y];for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>w){w=xs[i+1]-xs[i];r=[(xs[i]+xs[i+1])/2,Y]}return r}
 function live(){if(!hov||!cur.length)return cur;return[...cur,ortho()&&!hov.s.close?orth(cur.at(-1),hov.s):[hov.s.x,hov.s.y]]}
@@ -146,13 +148,15 @@ function axes(x){if(!wl?.on)return;x.save();x.beginPath();for(const l of wl.L){x
 // 結合した面積は、つないだ外形を1色で塗り、いちばん大きい部分に合計を書く
 function markJoin(x,m,on){const v=val(m),[fl,col]=PAL[m.c],G=v.U.map(g=>g.map(c=>c.map(p=>[sx(p[0]),sy(p[1])])));x.lineJoin='round';x.beginPath();for(const g of G)for(const c of g){c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
   x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();for(const g of G)for(const c of g)if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
-  G.forEach((g,i)=>{const[cx,cy]=inside(g[0]),X=g[0].map(p=>p[0]),w=Math.max(...X)-Math.min(...X);if(!i)tag(x,w<m.n.length*13+30?v.n+' '+v.u:`${v.n} ${v.u}\n${m.n}`,cx,cy,1,0,col);else if(w>m.n.length*13+20)tag(x,m.n+'に含む',cx,cy,0,0,col)})}
+  G.forEach((g,i)=>{const[cx,cy]=inside(g[0]),X=g[0].map(p=>p[0]),w=Math.max(...X)-Math.min(...X);if(!i)tag(x,areaTag(v,f2(v.P),m.n,g[0],on),cx,cy,1,0,col);else if(w>m.n.length*13+20)tag(x,m.n+'に含む',cx,cy,0,0,col)})}
 function calMark(x){if(!cal?.p)return;const[a,b]=cal.p.map(p=>[sx(p[0]),sy(p[1])]),n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=(b[1]-a[1])/n*9,v=(b[0]-a[0])/n*9;x.lineWidth=3;x.strokeStyle='#0b63c9';x.beginPath();x.moveTo(...a);x.lineTo(...b);for(const p of[a,b]){x.moveTo(p[0]-u,p[1]+v);x.lineTo(p[0]+u,p[1]-v)}x.stroke();tag(x,'ここの寸法は？',(a[0]+b[0])/2,(a[1]+b[1])/2-18,1,0,'#0b63c9')}
 function marks(x){axes(x);calMark(x);if(opt.m){const a=ask&&ms.find(z=>z.id===ask.id),ag=a&&!ask.rm&&grp(a),on=(m,i)=>i===sel||m===ag||m===a;
     const D1=(m,i)=>m.k==='sum'?markJoin(x,m,on(m,i)):m.k==='area'&&grp(m)&&!on(m,i)?0:m===a&&ag?0:mark(x,m,on(m,i));const ln=m=>m.k==='dist'||m.k==='chain';ms.forEach((m,i)=>on(m,i)||ln(m)||D1(m,i));ms.forEach((m,i)=>on(m,i)&&m.k==='sum'&&D1(m,i));ms.forEach((m,i)=>on(m,i)&&m.k==='area'&&D1(m,i));
     ms.forEach((m,i)=>ln(m)&&!on(m,i)&&D1(m,i));ms.forEach((m,i)=>ln(m)&&on(m,i)&&D1(m,i))} // 距離の寸法は面積より手前
   const p=live();if(p.length&&tool==='lev'){if(p.length>1){const[a,b]=p.map(q=>[sx(q[0]),sy(q[1])]),h=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]);x.lineWidth=1.5;x.strokeStyle='#0b63c9';x.setLineDash([6,5]);x.beginPath();if(h){x.moveTo(0,a[1]);x.lineTo(W,a[1])}else{x.moveTo(a[0],0);x.lineTo(a[0],H)}x.stroke();x.setLineDash([]);x.lineWidth=3;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}}
-  else if(p.length)mark(x,{k:tool==='area'&&p.length>2?'area':p.length>2?'chain':'dist',p,c:tool==='area'?nextC():null},1,1)}
+  else if(p.length)mark(x,{k:tool==='area'&&p.length>2?'area':p.length>2?'chain':'dist',p,c:tool==='area'?nextC():null},1,1)
+  // 面積の始点は青い大きめの点。ここをタップすると閉じる
+  if(tool==='area'&&cur.length){const X=sx(cur[0][0]),Y=sy(cur[0][1]);x.beginPath();x.arc(X,Y,9,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(X,Y,6.5,0,7);x.fillStyle='#0b63c9';x.fill()}}
 function glyph(x,s,X,Y){x.lineWidth=2.5;x.strokeStyle='#0b63c9';x.beginPath();const r=8;
   if(s.k==='端点'||s.k==='芯の端'||s.close)x.rect(X-r,Y-r,2*r,2*r);else if(s.k==='中点'){x.moveTo(X,Y-r);x.lineTo(X+r,Y+r*.8);x.lineTo(X-r,Y+r*.8);x.closePath()}else if(s.k==='交点'||s.k==='芯の交点'){x.moveTo(X-r,Y-r);x.lineTo(X+r,Y+r);x.moveTo(X+r,Y-r);x.lineTo(X-r,Y+r)}else if(s.k==='中心')x.arc(X,Y,r,0,7);else if(s.k==='垂線'||s.k==='芯へ垂線'){x.moveTo(X-r,Y-r);x.lineTo(X-r,Y+r);x.lineTo(X+r,Y+r);x.moveTo(X-r,Y);x.lineTo(X,Y);x.lineTo(X,Y+r)}else{x.moveTo(X-12,Y);x.lineTo(X+12,Y);x.moveTo(X,Y-12);x.lineTo(X,Y+12)}x.stroke()}
 function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;marks(xo);
@@ -163,7 +167,7 @@ function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;
 function loupe(X,Y,s){const r=Math.min(74,W*.2),z=2.5;let cx=hov.px,cy=hov.py-r-58;if(cy<r+6){cy=Math.max(r+6,hov.py);cx=hov.px<W/2?hov.px+r+64:hov.px-r-64}cx=Math.min(W-r-6,Math.max(r+6,cx));
   xo.save();xo.beginPath();xo.arc(cx,cy,r,0,7);xo.clip();xo.translate(cx-r,cy-r);const o=V;V={k:o.k*z,x:wx(X)-r/o.k/z,y:wy(Y)+r/o.k/z};scene(xo,V,2*r,2*r,1);marks(xo);glyph(xo,s,r,r);V=o;xo.restore();
   xo.beginPath();xo.arc(cx,cy,r,0,7);xo.lineWidth=3;xo.strokeStyle='#15191b';xo.stroke();if(s.k){xo.font='700 13px '+FONT;const w=xo.measureText(s.k).width+16;xo.fillStyle='#0b63c9';xo.fillRect(cx-w/2,cy+r-24,w,20);xo.fillStyle='#fff';xo.textAlign='center';xo.textBaseline='middle';xo.fillText(s.k,cx,cy+r-13.500)}}
-const HINT={lev:['傾き補正：1点目をクリック','傾き補正：2点目をクリック'],cal:['縮尺合わせ：1点目をクリック','縮尺合わせ：2点目をクリック'],sum:['結合したい面積を順にタップ'],wall:['消したい芯をタップ。足りない壁はタップで足せます'],dist:['1点目をタップ','2点目をタップ'],chain:['測る順に点をタップ','続けてタップ。終わったら「完了」'],area:['角を順にタップ','続けてタップ。始点か「完了」で閉じる']};
+const HINT={lev:['傾き補正：1点目をクリック','傾き補正：2点目をクリック'],cal:['縮尺合わせ：1点目をクリック','縮尺合わせ：2点目をクリック'],sum:['結合したい面積を順にタップ'],wall:['消したい芯をタップ。足りない壁はタップで足せます'],dist:['1点目をタップ','2点目をタップ'],chain:['測る順に点をタップ','続けてタップ。終わったら「完了」'],area:['角を順にタップ','続けてタップ。青い始点か「完了」で閉じる']};
 function read(){const p=tool==='lev'?[]:live();let n='',un='',s='';if(tool==='lev'){$('rv').hidden=true;$('rs').textContent=HINT.lev[cur.length?1:0];return}
   if(p.length>1&&cur.length){const v=val({k:tool==='area'&&p.length>2?'area':tool==='dist'?'dist':'chain',p});n=v.n;un=v.u;s=v.s}
   else if(cur.length)s=HINT[tool][1];else if(ms[sel]){const v=val(ms[sel]);n=v.n;un=v.u;s=ms[sel].n+'　'+v.s}else s=HINT[tool][0];
@@ -181,7 +185,7 @@ function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAt
     else if(m.k==='area'||m.k==='sum'){const h=document.createElement('div'),w=document.createElement('button');h.className='nm';w.className='sw';w.style.setProperty('--c',PAL[m.c][0]);w.setAttribute('aria-label',`${m.n}の色を変える（今は${PAL[m.c][2]}）`);w.setAttribute('aria-expanded',palI===i);w.onclick=()=>{palI=palI===i?-1:i;ui()};h.append(w,a);li.append(h,d);if(m.k==='sum'){li.className='sumrow';d.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M9 8H7a4 4 0 0 0 0 8h2M15 8h2a4 4 0 0 1 0 8h-2M12 4v3M12 17v3"/></svg>'}
       if(palI===i){const q=document.createElement('div');q.className='pal';q.append(...PAL.map((c,j)=>{const z=document.createElement('button');z.className='sw';z.style.setProperty('--c',c[0]);z.setAttribute('aria-label',c[2]);z.setAttribute('aria-pressed',j===m.c);z.onclick=()=>{palI=-1;if(j!==m.c){push();m.c=j;save()}ui()};return z}));li.append(q)}li.append(b)}
     else li.append(a,d,b);return li}));
-  const A=ms.filter(m=>m.k==='area'),Ls=ms.filter(m=>m.p&&m.k!=='area'),sm=$('sum');sm.replaceChildren();const r=(a,b)=>{const p=document.createElement('span'),q=document.createElement('b');p.textContent=a;q.textContent=b;sm.append(p,q)};
+  const A=ms.filter(m=>m.k==='area'),Ls=ms.filter(m=>m.p&&m.k!=='area'),sm=$('sum');sm.replaceChildren();const r=(a,b)=>{const p=document.createElement('span'),q=document.createElement('b');p.textContent=a;q.textContent=b;if(a==='周長の合計')p.className=q.className='s';sm.append(p,q)};
   const Q=ms.filter(m=>m.k==='sum'),once=Q.flatMap(m=>m.ids),ok=new Set(once).size===once.length,T1=ok?[...Q,...A.filter(m=>!grp(m))]:A;if(A.length>1){const ta=add2(T1.map(m=>m.k==='sum'?val(m).A:aN(m)));r('面積の合計',`${ua(ta)} ${AU().u}`);if(opt.au)r('',f2(ta)+' ㎡');r('周長の合計',f2(add2(T1.map(m=>m.k==='sum'?val(m).P:pN(m))))+' m')}if(Ls.length>1)r('長さの合計',fm(Ls.reduce((s,m)=>s+val(m).t,0))+' mm');sm.hidden=!sm.childNodes.length;
   over()}
 let tt=0;function toast(s,t=2600){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,t)}

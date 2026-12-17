@@ -36,7 +36,7 @@ images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数
 keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
 ```
 
-- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v7。版は画面の `#ver` に出る）。
+- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v8。版は画面の `#ver` に出る）。
   **中身は変えない**（依頼者の指示）。JavaScript で動くが、「HTML と CSS だけ」の決まりはこのフォルダには当てはめない。
   ヘッダー・フッターの共通 HTML、`?v=` の付け替え、sitemap.xml・llms.txt への追加の対象にもしない（index.html は noindex）。
   更新するときは、新しい zip の中身で丸ごと置き換える（無くなったファイルは消す）。zip は元写真フォルダか `~/Downloads/` にある（名前は keisoku.zip や keisoku_v6.zip など、版で変わることがある）。
