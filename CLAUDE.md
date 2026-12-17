@@ -19,7 +19,7 @@
 ## ファイル構成
 
 ```
-index.html     トップ（HERO / ABOUT / SOLUTION / WORKS 抜粋6件 / CUSTOM WORKS / CONTACT / ACCESS）
+index.html     トップ（HERO / ABOUT / SOLUTION / WORKS 抜粋6件 / CUSTOM WORKS / TOOLS / CONTACT / ACCESS）
 about.html     会社概要・ご挨拶
 works.html     STORE WORKS 全38件の一覧 + CUSTOM WORKS（#custom）
 works/         物件ごとの詳細ページ（works/<slug>.html、店舗38枚）
@@ -43,6 +43,9 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
   「新しくなった」と言われたら、両方の場所の更新日時を見て新しいほうを使う。
   `keisoku/sw.js` は電波が無くても開けるようにする仕組み（Service Worker）で、`/keisoku/` の中だけに効く（会社のページには関係しない）。
   新しい版が利用者の端末に届くかは sw.js の `VERSION` 次第で、これはツールの作者側で変える（こちらでは触らない）。
+- トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）があり、`keisoku/` へリンクしている（依頼者の指示、2026-12-17）。
+  CUSTOM WORKS と同じ並び（線の下、左 240px に名前、右に説明と OPEN）。説明文はツールの index.html の `description` と同じ文。
+  道具が増えたら `<a class="tool reveal">` を 1 つ複製する。メニューと works.html には TOOLS を置いていない。
 
 - ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / CONTACT の5項目。
   HOUSING WORKS（住宅の実績）は依頼者の指示でサイトから外した（一覧・メニュー・詳細ページ house-o/s/m/t・写真をすべて削除。
@@ -200,8 +203,8 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
 - アクセス数は Cloudflare の Web Analytics（Pages → sgyk-jp → Metrics → View Web Analytics）で見る。
   Web Analytics の一覧では「sgyk-jp.pages.dev +1」の行に数字が入る（「sgyk.jp」の行は 0 のまま）。
   sgyk.jp の Analytics（ドメイン側）はボットも含む概数。
-- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261117-2">` の `?v=` を新しい日付にする**
-  （同じ日の2回目以降は `?v=20261117-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
+- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261217">` の `?v=` を新しい日付にする**
+  （同じ日の2回目以降は `?v=20261217-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
   （`cache-control: max-age=14400`）のため、変えないと前に見た人のブラウザでは「新しい HTML ＋ 古い CSS」になり、配置が崩れる。
   画像を同じ名前で差し替えた場合も最大 4 時間は古い画像が見えることがある（キャッシュを消して再読み込みすれば新しくなる）。
   防ぐには、差し替えた画像を読み込んでいる `<img src>` に `?v=日付` を付ける（例: works/club-nanae.html の club-nanae-2〜5.jpg）。

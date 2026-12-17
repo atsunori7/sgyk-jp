@@ -3,7 +3,7 @@
    株式会社エスジー (sgyk.jp) 共通スタイル
    HTML と CSS だけで動きます（JavaScript は使いません）
    目次: 1.基本 2.ヘッダー/メニュー 3.ヒーロー 4.共通パーツ
-         5.ABOUT 6.SOLUTION 7.WORKS 8.セクション見出し 8b.CUSTOM WORKS 9.CONTACT
+         5.ABOUT 6.SOLUTION 7.WORKS 8.セクション見出し 8b.CUSTOM WORKS 8c.TOOLS 9.CONTACT
          10.ACCESS/フッター 11.下層ページ 12.動き 13.スマホ
    ========================================================== */
 
@@ -239,6 +239,16 @@ html:has(.lb-toggle:checked) { overflow: hidden; }
 .custom-name { display: block; font-size: 16px; font-weight: 500; letter-spacing: .04em; }
 .custom-loc { display: block; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .1em; }
 
+/* ---------- 8c. TOOLS（自社の道具へのリンク。CUSTOM WORKS と同じ並び：線の下、左 240px に名前、右に説明） ---------- */
+.tool { display: grid; grid-template-columns: 240px 1fr auto; align-items: center; gap: 14px clamp(28px, 5vw, 70px); padding: clamp(36px, 5vw, 56px) 0; border-top: 1px solid var(--ink); }
+.tool-name { font-family: var(--jp); font-size: clamp(18px, 1.8vw, 20px); font-weight: 700; line-height: 1.6; letter-spacing: .06em; transition: color .3s; }
+.tool-name::after { content: ""; display: block; width: 28px; height: 1px; margin-top: 14px; background: var(--accent); }
+.tool-desc { font-family: var(--jp); font-size: 14px; line-height: 2; color: var(--ink-soft); }
+.tool .work-view { margin-top: 0; }
+.tool:hover .tool-name { color: var(--accent); }
+.tool:hover .work-view::before { transform: scaleX(1); }
+.tool:hover .work-view::after { right: 2px; }
+
 /* ---------- 9. CONTACT ---------- */
 .contact { background: var(--dark); color: var(--white); }
 .contact-grid { display: grid; grid-template-columns: 1fr 1fr; }
@@ -320,6 +330,8 @@ html:has(.lb-toggle:checked) { overflow: hidden; }
   .solution + .section { padding-top: clamp(72px, 11vw, 150px); }
   .custom-group { grid-template-columns: 1fr; }
   .custom-cat small { display: inline-block; margin: 0 0 0 14px; }
+  .tool { grid-template-columns: 1fr; align-items: start; }
+  .tool .work-view { justify-self: start; }
 }
 @media (max-width: 680px) {
   body { font-size: 14.5px; line-height: 1.9; }
