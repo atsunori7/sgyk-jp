@@ -45,14 +45,18 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
   新しい版が利用者の端末に届くかは sw.js の `VERSION` 次第で、これはツールの作者側で変える（こちらでは触らない）。
 - トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）があり、`keisoku/` へリンクしている（依頼者の指示、2026-12-17）。
   CUSTOM WORKS と同じ並び（線の下、左 240px に名前、右に説明と OPEN）。説明文はツールの index.html の `description` と同じ文。
-  道具が増えたら `<a class="tool reveal">` を 1 つ複製する。メニューと works.html には TOOLS を置いていない。
+  道具が増えたら `<a class="tool reveal">` を 1 つ複製する。works.html には TOOLS を置いていない。
 
-- ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / CONTACT の5項目。
+- ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / TOOLS / CONTACT の6項目（TOOLS は依頼者の指示で 2026-12-17 に追加）。
+  TOOLS のリンク先はトップの TOOLS 欄（`index.html#tools`、works/ は `../index.html#tools`、404.html は `/#tools`）。
+  メニュー（`.drawer`）でも `index.html#tools` にしている（`#tools` だけだとトップでメニューが開いたまま残るため）。
+  ヘッダー（`.gnav`）・メニュー（`.drawer`、日本語は「図面計測ツール」）・フッター（`.footer-nav`）の 3 か所にある。
+  メニューの項目を増やしたら、style.css の `.drawer li:nth-child(n)` の `transition-delay` も 1 行足す。
   HOUSING WORKS（住宅の実績）は依頼者の指示でサイトから外した（一覧・メニュー・詳細ページ house-o/s/m/t・写真をすべて削除。
   2026-11-17、git の履歴には残っている）。依頼者の指示があるまで戻さない。
   PC のヘッダーは 1 段目にロゴ、2 段目（右寄せ）にメニュー（`.header` が `flex-direction: column`、`.gnav` が `align-self: flex-end`）。
   ロゴとメニューを同じ段に戻さない（依頼者の指示。窮屈に見えるため）。
-  メニュー（`.gnav`）は幅 961px でぎりぎり1行に収まっているので、項目を増やすなら 961px 幅で確認する。
+  メニュー（`.gnav`）は 6 項目で、幅 961px でも 1 行に収まる（右端が 898px）。項目を増やすなら 961px 幅で確認する。
 
 - ヘッダー・メニュー（`.drawer`）・CONTACT・フッターは**全ページに同じ HTML をコピー**している。
   1か所直したら**全ページ（ルートの4枚 + works/ の38枚 + 404.html）**を直す。
@@ -203,8 +207,8 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
 - アクセス数は Cloudflare の Web Analytics（Pages → sgyk-jp → Metrics → View Web Analytics）で見る。
   Web Analytics の一覧では「sgyk-jp.pages.dev +1」の行に数字が入る（「sgyk.jp」の行は 0 のまま）。
   sgyk.jp の Analytics（ドメイン側）はボットも含む概数。
-- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261217">` の `?v=` を新しい日付にする**
-  （同じ日の2回目以降は `?v=20261217-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
+- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261217-2">` の `?v=` を新しい日付にする**
+  （同じ日の2回目以降は `?v=20261217-3` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
   （`cache-control: max-age=14400`）のため、変えないと前に見た人のブラウザでは「新しい HTML ＋ 古い CSS」になり、配置が崩れる。
   画像を同じ名前で差し替えた場合も最大 4 時間は古い画像が見えることがある（キャッシュを消して再読み込みすれば新しくなる）。
   防ぐには、差し替えた画像を読み込んでいる `<img src>` に `?v=日付` を付ける（例: works/club-nanae.html の club-nanae-2〜5.jpg）。
