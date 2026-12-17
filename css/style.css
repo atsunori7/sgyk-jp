@@ -240,9 +240,13 @@ html:has(.lb-toggle:checked) { overflow: hidden; }
 .custom-name { display: block; font-size: 16px; font-weight: 500; letter-spacing: .04em; }
 .custom-loc { display: block; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .1em; }
 
-/* ---------- 8c. TOOLS（自社の道具へのリンク。CUSTOM WORKS と同じ並び：線の下、左 240px に名前、右に説明） ---------- */
-.tool { display: grid; grid-template-columns: 240px 1fr auto; align-items: center; gap: 14px clamp(28px, 5vw, 70px); padding: clamp(36px, 5vw, 56px) 0; border-top: 1px solid var(--ink); }
-.tool-name { font-family: var(--jp); font-size: clamp(18px, 1.8vw, 20px); font-weight: 700; line-height: 1.6; letter-spacing: .06em; transition: color .3s; }
+/* ---------- 8c. TOOLS（自社の道具へのリンク。CUSTOM WORKS と同じ並び：線の下、左にロゴと名前、右に説明。行の間は細い線）
+   左の欄 328px ＝ ロゴ 48px ＋ 間 20px ＋ 名前 260px（いちばん長い「村上式敷地ボリューム判定」が 20px の字で約 254px。名前は1行） ---------- */
+.tool { display: grid; grid-template-columns: 328px 1fr auto; align-items: center; gap: 14px clamp(28px, 5vw, 70px); padding: clamp(36px, 5vw, 56px) 0; border-top: 1px solid var(--ink); }
+.tool + .tool { border-top-color: var(--line); }
+.tool-head { display: flex; align-items: center; gap: 20px; }
+.tool-icon { flex: none; width: 48px; height: 48px; }
+.tool-name { font-family: var(--jp); font-size: clamp(18px, 1.8vw, 20px); font-weight: 700; line-height: 1.6; letter-spacing: .06em; white-space: nowrap; transition: color .3s; }
 .tool-name::after { content: ""; display: block; width: 28px; height: 1px; margin-top: 14px; background: var(--accent); }
 .tool-desc { font-family: var(--jp); font-size: 14px; line-height: 2; color: var(--ink-soft); }
 .tool .work-view { margin-top: 0; }
@@ -347,6 +351,8 @@ html:has(.lb-toggle:checked) { overflow: hidden; }
   .drawer { clip-path: circle(0 at calc(100% - 40px) 38px); }
   .nav-toggle:checked ~ .drawer { clip-path: circle(150vmax at calc(100% - 40px) 38px); }
   .scroll-down { left: 12px; }
+  .tool-icon { width: 40px; height: 40px; }
+  .tool-name { font-size: clamp(15px, 4.8vw, 18px); }
   .drawer a { font-size: 24px; gap: 14px; flex-wrap: wrap; }
   .drawer a small { font-size: 11px; }
   .outline { -webkit-text-stroke-width: 1px; }

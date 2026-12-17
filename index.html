@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mrs+Saint+Delafield&family=Noto+Sans+JP:wght@400;500;700&family=Roboto:wght@100;300;400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261217-2">
+<link rel="stylesheet" href="css/style.css?v=20261218">
 </head>
 <body>
 
@@ -254,15 +254,25 @@
   <label for="cw-the-seasons" class="lightbox"><img src="images/custom/the-seasons.jpg" alt="The Seasons（yokohama）の特注照明" loading="lazy"></label>
 </section>
 
-<!-- TOOLS（自社の道具へのリンク。リンク先の keisoku/ はサイトとは別の道具。説明文はツール自身の description と同じ文） -->
+<!-- TOOLS（自社の道具へのリンク。keisoku/ と shikichizu/ はサイトとは別の道具。ボリューム判定は claude.ai の公開ページ。ロゴは飾りなので alt は空） -->
 <section class="section" id="tools">
   <div class="wrap">
     <div class="list-head reveal">
       <h2 class="h-en">TOOLS</h2>
     </div>
     <a class="tool reveal" href="keisoku/">
-      <span class="tool-name">村上式図面計測ツール</span>
+      <span class="tool-head"><img class="tool-icon" src="images/tool-keisoku.svg" alt="" width="48" height="48" loading="lazy"><span class="tool-name">村上式図面計測ツール</span></span>
       <span class="tool-desc">CADから書き出したDXF・PDF図面を開き、寸法と面積を測るツール。<br>図面は端末の中だけで読み込みます。</span>
+      <span class="work-view">OPEN</span>
+    </a>
+    <a class="tool reveal" href="shikichizu/" target="_blank" rel="noopener">
+      <span class="tool-head"><img class="tool-icon" src="images/tool-shikichizu.svg" alt="" width="48" height="48" loading="lazy"><span class="tool-name">村上式敷地図作成</span></span>
+      <span class="tool-desc">測量図のPDFや写真から、敷地図と前面道路を描くツール。DXF・PDFで書き出せます。<br>図面は端末の中だけで読み込みます。</span>
+      <span class="work-view">OPEN</span>
+    </a>
+    <a class="tool reveal" href="https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm" target="_blank" rel="noopener">
+      <span class="tool-head"><img class="tool-icon" src="images/tool-volume.svg" alt="" width="48" height="48" loading="lazy"><span class="tool-name">村上式敷地ボリューム判定</span></span>
+      <span class="tool-desc">敷地と用途地域から、建てられる建物の大きさの目安を立体で見るツール。<br>試験公開中のベータ版です。結果は目安のため、必ず建築士に確認してください。</span>
       <span class="work-view">OPEN</span>
     </a>
   </div>

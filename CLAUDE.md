@@ -30,10 +30,12 @@ sitemap.xml    検索エンジンに渡すページ一覧（42件）
 llms.txt       AI 向けのサイト案内（サイトにある文章だけで作ったもの）
 css/style.css  全ページ共通のスタイル（これ1枚。先頭に目次あり）
 images/        ロゴ（logo.png / logo-name.png）、サイトのアイコン（icon.png）、HERO（hero-1〜4.jpg）、ABOUT（about-2 / about-3.jpg）、
-               SOLUTION（solution-1 / 2.jpg）、ACCESS（office.jpg）、about.html 上部（bashamichi-1〜3.jpg）
+               SOLUTION（solution-1 / 2.jpg）、ACCESS（office.jpg）、about.html 上部（bashamichi-1〜3.jpg）、
+               TOOLS 欄のロゴ（tool-keisoku / tool-shikichizu / tool-volume.svg）
 images/works/  物件の写真（<slug>-1.jpg 〜 <slug>-5.jpg）
 images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数枚なら slug-1.jpg, slug-2.jpg）
 keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
+shikichizu/    「村上式敷地図作成」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
 ```
 
 - `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v9。版は画面の `#ver` に出る）。
@@ -45,9 +47,19 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
   「新しくなった」と言われたら、両方の場所の更新日時を見て新しいほうを使う。
   `keisoku/sw.js` は電波が無くても開けるようにする仕組み（Service Worker）で、`/keisoku/` の中だけに効く（会社のページには関係しない）。
   新しい版が利用者の端末に届くかは sw.js の `VERSION` 次第で、これはツールの作者側で変える（こちらでは触らない）。
-- トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）があり、`keisoku/` へリンクしている（依頼者の指示、2026-12-17）。
-  CUSTOM WORKS と同じ並び（線の下、左 240px に名前、右に説明と OPEN）。説明文はツールの index.html の `description` と同じ文。
-  道具が増えたら `<a class="tool reveal">` を 1 つ複製する。works.html には TOOLS を置いていない。
+- `shikichizu/` は依頼者から受け取った shikichizu_1.zip（`~/Downloads/`）の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18）。
+  **中身は変えない**（依頼者の指示）。keisoku/ と同じく、共通 HTML・`?v=`・sitemap.xml・llms.txt の対象にしない（noindex は付いていない）。
+  1 ファイルの index.html と、画像の数字を読む `ocr/`（Tesseract の core.js・worker.js・eng.txt）でできている。`ocr/` が欠けると読み取りが動かない。
+  PDF を読むときだけ pdf.js を cdnjs.cloudflare.com から読み込む（図面そのものは外に送らない）。
+  claude.ai の中で動かしたときだけ出るボタン（「Claudeで読み取る」など）は、sgyk.jp では出ない。保存は普通のダウンロード（DXF は zip に入る）。
+  zip の `img/` にあった TOOLS 欄のロゴ 3 枚は `images/` に置き、金色 #a08a5a をサイトの `--accent`（#b3955a）に替えた（依頼者の指示）。
+- トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）がある（依頼者の指示、2026-12-17。2026-12-18 に 3 行に）。
+  上から 村上式図面計測ツール（`keisoku/`、同じタブ）／村上式敷地図作成（`shikichizu/`）／村上式敷地ボリューム判定
+  （https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm 。依頼者の claude.ai の公開ページ。iframe で埋め込まない）。2・3 行目は新しいタブ（`target="_blank" rel="noopener"`）。
+  並びは CUSTOM WORKS と同じ（いちばん上は濃い線、行の間は細い線 `--line`）。左の欄 328px に ロゴ 48px（スマホ 40px）＋ 間 20px ＋ 名前、右に説明と OPEN。
+  名前は 1 行（`white-space: nowrap`）。いちばん長い「村上式敷地ボリューム判定」が 20px の字で約 254px なので、名前の幅は 260px とってある。
+  名前をもっと長くするなら、左の欄の幅と、スマホの字の大きさ（`clamp(15px, 4.8vw, 18px)`、幅 320px でも収まる）を確かめる。
+  ロゴは飾りなので `alt=""`。道具が増えたら `<a class="tool reveal">` を 1 つ複製する。works.html には TOOLS を置いていない。
 
 - ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / TOOLS / CONTACT の6項目（TOOLS は依頼者の指示で 2026-12-17 に追加）。
   TOOLS のリンク先はトップの TOOLS 欄（`index.html#tools`、works/ は `../index.html#tools`、404.html は `/#tools`）。
@@ -209,8 +221,8 @@ keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisok
 - アクセス数は Cloudflare の Web Analytics（Pages → sgyk-jp → Metrics → View Web Analytics）で見る。
   Web Analytics の一覧では「sgyk-jp.pages.dev +1」の行に数字が入る（「sgyk.jp」の行は 0 のまま）。
   sgyk.jp の Analytics（ドメイン側）はボットも含む概数。
-- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261217-2">` の `?v=` を新しい日付にする**
-  （同じ日の2回目以降は `?v=20261217-3` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
+- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261218">` の `?v=` を新しい日付にする**
+  （同じ日の2回目以降は `?v=20261218-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
   （`cache-control: max-age=14400`）のため、変えないと前に見た人のブラウザでは「新しい HTML ＋ 古い CSS」になり、配置が崩れる。
   画像を同じ名前で差し替えた場合も最大 4 時間は古い画像が見えることがある（キャッシュを消して再読み込みすれば新しくなる）。
   防ぐには、差し替えた画像を読み込んでいる `<img src>` に `?v=日付` を付ける（例: works/club-nanae.html の club-nanae-2〜5.jpg）。
