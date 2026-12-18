@@ -50,6 +50,9 @@ shikichizu/    「敦則式敷地図作成」（https://www.sgyk.jp/shikichizu/�
 - `shikichizu/` は依頼者から受け取った zip の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18 に shikichizu_1.zip、同じ日に shikichizu_3.zip へ差し替え）。
   zip は `~/Downloads/` か元写真フォルダにある。更新するときは keisoku/ と同じく丸ごと置き換える（zip の `img/` のロゴが変わっていなければ images/ はそのまま）。
   **中身は変えない**（依頼者の指示）。keisoku/ と同じく、共通 HTML・`?v=`・sitemap.xml・llms.txt の対象にしない（noindex は付いていない）。
+  例外が 1 つだけある: 治式敷地ボリューム判定を一旦隠すため、依頼者の指示で（2026-12-18）上部の「ボリューム判定へ」ボタンに `hidden` を付けた
+  （`<button id="vol" hidden>`。この 1 か所だけ。ボタンを押したときの処理や画面は消さずに残してある）。
+  戻すときは `hidden` を外す。**隠している間に新しい zip で丸ごと置き換えたら、同じ `hidden` を付け直す**（付け直したことを依頼者に伝える）。
   1 ファイルの index.html と、画像の数字を読む `ocr/`（Tesseract の core.js・worker.js・eng.txt）でできている。`ocr/` が欠けると読み取りが動かない。
   PDF を読むときだけ pdf.js を cdnjs.cloudflare.com から読み込む（図面そのものは外に送らない）。
   claude.ai の中で動かしたときだけ出るボタン（「Claudeで読み取る」など）は、sgyk.jp では出ない。保存は普通のダウンロード（DXF は zip に入る）。
@@ -60,7 +63,8 @@ shikichizu/    「敦則式敷地図作成」（https://www.sgyk.jp/shikichizu/�
   2・3 行目の名前は、はじめ「村上式」で、依頼者の指示で 2026-12-18 に「敦則式」「治式」に変えた（1 行目は村上式のまま）。
   **3 行目（治式敷地ボリューム判定）は、依頼者の指示で 2026-12-18 から一旦隠している**（画面に出ているのは 2 行）。
   消さずに index.html の HTML の注釈（`<!-- … -->`）で囲んであるので、戻すときはその注釈の記号だけを外す（中身・ロゴ `images/tool-volume.svg` はそのまま残してある）。
-  依頼者の指示があるまで戻さない。敦則式敷地図作成（shikichizu/）の中の「ボリューム判定へ」ボタンは、ツールの中身なので触っていない。
+  依頼者の指示があるまで戻さない。敦則式敷地図作成（shikichizu/）の中の「ボリューム判定へ」ボタンも同じ日に隠した（上の shikichizu/ の項）。
+  戻すときは、この 2 か所（index.html の注釈と、shikichizu/index.html の `hidden`）を両方戻す。
   並びは CUSTOM WORKS と同じ（いちばん上は濃い線、行の間は細い線 `--line`）。左の欄 328px に ロゴ 48px（スマホ 40px）＋ 間 20px ＋ 名前、右に説明と OPEN。
   名前は 1 行（`white-space: nowrap`）。名前の幅は 260px（20px の字で 12 字ほど。style.css の注記は旧名「村上式敷地ボリューム判定」約 254px で決めたときのもの）。
   今いちばん長いのは「治式敷地ボリューム判定」（11 字、約 233px）。
