@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>村上式図面計測ツール</title>
+<title>Sunp（図面計測アプリ）</title>
 <meta name="description" content="CADから書き出したDXF・PDF図面を開き、寸法と面積を測るツール。図面は端末の中だけで読み込みます。">
 <meta name="robots" content="noindex">
-<meta name="apple-mobile-web-app-title" content="図面計測">
+<meta name="apple-mobile-web-app-title" content="Sunp">
 <link rel="apple-touch-icon" href="icon-sg-180.png">
 <link rel="icon" type="image/png" href="favicon-sg.png">
 <link rel="manifest" href="manifest.json">
@@ -37,7 +37,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 #open{background:var(--ink);color:var(--bg);font-weight:700;padding:0 14px}
 </style>
 <header>
-  <h1><span id="fname">村上式図面計測ツール</span><small id="finfo">図面を読み込んでいます</small></h1>
+  <h1><span id="fname">Sunp（図面計測アプリ）</span><small id="finfo">図面を読み込んでいます</small></h1>
   <button id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
   <button id="redo" aria-label="やり直す"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
   <button id="scale" hidden aria-label="縮尺"><svg class="i w" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg><span class="w">縮尺</span><b id="sct"></b></button>

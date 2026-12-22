@@ -41,5 +41,5 @@ async function make(o){const L=await need(),{PDFDocument,PDFName}=L,out=await PD
     s=s.replace(/^\/(G\d+) gs$/gm,`/$1_${i} gs`).replace(/ \/(T\d+) Do Q$/gm,` /$1_${i} Do Q`);while(r.st.length){r.st.pop();s+='\nQ'}
     const c=d.clip;body+='q '+(c?`${n(c[0]*PT)} ${n((o.h-c[1]-c[3])*PT)} ${n(c[2]*PT)} ${n(c[3]*PT)} re W n `:'')+`${A([k,0,0,-k,(d.ox||0)*PT,H-(d.oy||0)*PT])} cm 1 J\n${s}\nQ\n`});
   pg.node.set(PDFName.of('Resources'),cx.obj({XObject:X,ExtGState:G}));pg.node.set(PDFName.of('Contents'),cx.register(cx.flateStream(body)));
-  out.setTitle(o.title,{showInWindowTitleBar:true});out.setCreator('村上式図面計測ツール');out.setProducer('pdf-lib');return out.save()}
+  out.setTitle(o.title,{showInWindowTitleBar:true});out.setCreator('Sunp（図面計測アプリ）');out.setProducer('pdf-lib');return out.save()}
 return{make,PT}})();

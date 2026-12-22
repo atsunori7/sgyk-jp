@@ -1,6 +1,6 @@
 {
- "name": "村上式図面計測ツール",
- "short_name": "図面計測",
+ "name": "Sunp（図面計測アプリ）",
+ "short_name": "Sunp",
  "lang": "ja",
  "start_url": "./",
  "scope": "./",
