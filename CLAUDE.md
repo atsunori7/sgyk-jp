@@ -34,8 +34,8 @@ images/        ロゴ（logo.png / logo-name.png）、サイトのアイコン�
                TOOLS 欄のロゴ（tool-keisoku / tool-shikichizu / tool-volume.svg）
 images/works/  物件の写真（<slug>-1.jpg 〜 <slug>-5.jpg）
 images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数枚なら slug-1.jpg, slug-2.jpg）
-keisoku/       「村上式図面計測ツール」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
-shikichizu/    「村上式敷地図作成」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
+keisoku/       Sunp「村上式図面計測アプリ」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
+shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
 ```
 
 - `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v9。版は画面の `#ver` に出る）。
@@ -50,28 +50,28 @@ shikichizu/    「村上式敷地図作成」（https://www.sgyk.jp/shikichizu/�
 - `shikichizu/` は依頼者から受け取った zip の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18 に shikichizu_1.zip、同じ日に shikichizu_3.zip へ差し替え）。
   zip は `~/Downloads/` か元写真フォルダにある。更新するときは keisoku/ と同じく丸ごと置き換える（zip の `img/` のロゴが変わっていなければ images/ はそのまま）。
   **中身は変えない**（依頼者の指示）。keisoku/ と同じく、共通 HTML・`?v=`・sitemap.xml・llms.txt の対象にしない（noindex は付いていない）。
-  例外が 2 つある（どちらも依頼者の指示、2026-12-18）。**新しい zip で丸ごと置き換えたら、この 2 つを付け直す**（付け直したことを依頼者に伝える）。
-  1. 治式敷地ボリューム判定を一旦隠すため、上部の「ボリューム判定へ」ボタンに `hidden` を付けた
-     （`<button id="vol" hidden>`。ボタンを押したときの処理や画面は消さずに残してある）。戻すときは `hidden` を外す。
-  2. ツールの名前を「村上式敷地図作成」に戻した。shikichizu_3.zip では「敦則式敷地図作成」になっていて、
-     `<title>`・先頭の注記（`<!-- … sgyk.jp設置版 3 -->`）・見出し `<h1>` の 3 か所を「村上式敷地図作成」に書き換えた（治式敷地ボリューム判定の名前はそのまま）。
+  例外が 1 つある（依頼者の指示、2026-12-18）。**新しい zip で丸ごと置き換えたら、これを付け直す**（付け直したことを依頼者に伝える）。
+  - ツールの名前を「村上式敷地図作成」に戻した。shikichizu_3.zip では「敦則式敷地図作成」になっていて、
+    `<title>`・先頭の注記（`<!-- … sgyk.jp設置版 3 -->`）・見出し `<h1>` の 3 か所を「村上式敷地図作成」に書き換えた（治式敷地ボリューム判定の名前はそのまま）。
+    2026-12-22 に TOOLS 欄の名前は「村上式敷地図面作成アプリ」（Sokz）に決まったが、ツールの中の名前は「村上式敷地図作成」のまま。
+  2026-12-18〜22 は「ボリューム判定へ」ボタンにも `hidden` を付けて隠していたが、依頼者の指示で 2026-12-22 に外した（今は zip のまま出ている）。
   1 ファイルの index.html と、画像の数字を読む `ocr/`（Tesseract の core.js・worker.js・eng.txt）でできている。`ocr/` が欠けると読み取りが動かない。
   PDF を読むときだけ pdf.js を cdnjs.cloudflare.com から読み込む（図面そのものは外に送らない）。
   claude.ai の中で動かしたときだけ出るボタン（「Claudeで読み取る」など）は、sgyk.jp では出ない。保存は普通のダウンロード（DXF は zip に入る）。
   zip の `img/` にあった TOOLS 欄のロゴ 3 枚は `images/` に置き、金色 #a08a5a をサイトの `--accent`（#b3955a）に替えた（依頼者の指示）。
 - トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）がある（依頼者の指示、2026-12-17。2026-12-18 に 3 行に）。
-  上から 村上式図面計測ツール（`keisoku/`、同じタブ）／村上式敷地図作成（`shikichizu/`）／治式敷地ボリューム判定
-  （https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm 。依頼者の claude.ai の公開ページ。iframe で埋め込まない）。2・3 行目は新しいタブ（`target="_blank" rel="noopener"`）。
-  2・3 行目の名前は、はじめ「村上式」で、依頼者の指示で 2026-12-18 に「敦則式」「治式」に変えた（1 行目は村上式のまま）。
-  同じ日に依頼者の指示で、2 行目は「村上式敷地図作成」に戻した（ツールの中の名前も。上の shikichizu/ の項）。3 行目は「治式」のまま。
-  **3 行目（治式敷地ボリューム判定）は、依頼者の指示で 2026-12-18 から一旦隠している**（画面に出ているのは 2 行）。
-  消さずに index.html の HTML の注釈（`<!-- … -->`）で囲んであるので、戻すときはその注釈の記号だけを外す（中身・ロゴ `images/tool-volume.svg` はそのまま残してある）。
-  依頼者の指示があるまで戻さない。村上式敷地図作成（shikichizu/）の中の「ボリューム判定へ」ボタンも同じ日に隠した（上の shikichizu/ の項）。
-  戻すときは、この 2 か所（index.html の注釈と、shikichizu/index.html の `hidden`）を両方戻す。
+  アプリの名前は依頼者が 2026-12-22 に決めた（英字の名前と読み・日本語の名前）。上から
+  - **Sunp**（サンプ）村上式図面計測アプリ … `keisoku/`（同じタブ）
+  - **Sokz**（ソクズ）村上式敷地図面作成アプリ … `shikichizu/`
+  - **Svol**（スボル）治式ボリューム判定アプリ … https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm （依頼者の claude.ai の公開ページ。iframe で埋め込まない）
+  2・3 行目は新しいタブ（`target="_blank" rel="noopener"`）。読み（カタカナ）はサイトには出していない。
+  英字の名前はロゴの下に文字で入れている（`.tool-mark` の中に `.tool-icon` と `<span class="tool-en" lang="en">`。Roboto 800、12px、スマホ 11px）。
+  名前の移り変わり: 2026-12-18 に 2・3 行目を「村上式」→「敦則式」「治式」に、同じ日に 2 行目を「村上式」に戻した。
+  3 行目は 2026-12-18〜22 に一旦隠していた（HTML の注釈で囲んでいた）。2026-12-22 に依頼者の指示で戻した。
   並びは CUSTOM WORKS と同じ（いちばん上は濃い線、行の間は細い線 `--line`）。左の欄 328px に ロゴ 48px（スマホ 40px）＋ 間 20px ＋ 名前、右に説明と OPEN。
-  名前は 1 行（`white-space: nowrap`）。名前の幅は 260px（20px の字で 12 字ほど。style.css の注記は旧名「村上式敷地ボリューム判定」約 254px で決めたときのもの）。
-  今いちばん長いのは「治式敷地ボリューム判定」（11 字、約 233px）。
-  名前をもっと長くするなら、左の欄の幅と、スマホの字の大きさ（`clamp(15px, 4.8vw, 18px)`、幅 320px でも収まる）を確かめる。
+  名前は 1 行（`white-space: nowrap`）。名前の幅は 260px（20px の字で 12 字ほど）。
+  今いちばん長いのは「村上式敷地図面作成アプリ」と「治式ボリューム判定アプリ」（12 字、20px の字で約 254px。余りは 6px ほど）。
+  **名前を 13 字以上にするなら、左の欄の幅を広げる**。スマホの字の大きさ（`clamp(15px, 4.8vw, 18px)`）は、12 字なら幅 320px でも収まる。
   ロゴは飾りなので `alt=""`。道具が増えたら `<a class="tool reveal">` を 1 つ複製する。works.html には TOOLS を置いていない。
 
 - ナビは HOME / ABOUT / STORE WORKS / CUSTOM WORKS / TOOLS / CONTACT の6項目（TOOLS は依頼者の指示で 2026-12-17 に追加）。
@@ -234,8 +234,8 @@ shikichizu/    「村上式敷地図作成」（https://www.sgyk.jp/shikichizu/�
 - アクセス数は Cloudflare の Web Analytics（Pages → sgyk-jp → Metrics → View Web Analytics）で見る。
   Web Analytics の一覧では「sgyk-jp.pages.dev +1」の行に数字が入る（「sgyk.jp」の行は 0 のまま）。
   sgyk.jp の Analytics（ドメイン側）はボットも含む概数。
-- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261218">` の `?v=` を新しい日付にする**
-  （同じ日の2回目以降は `?v=20261218-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
+- **`css/style.css` を変えたら、全ページ（42枚 + 404.html）の `<link href="…css/style.css?v=20261222">` の `?v=` を新しい日付にする**
+  （同じ日の2回目以降は `?v=20261222-2` など）。Cloudflare がブラウザに CSS・画像を 4 時間キャッシュさせる設定
   （`cache-control: max-age=14400`）のため、変えないと前に見た人のブラウザでは「新しい HTML ＋ 古い CSS」になり、配置が崩れる。
   画像を同じ名前で差し替えた場合も最大 4 時間は古い画像が見えることがある（キャッシュを消して再読み込みすれば新しくなる）。
   防ぐには、差し替えた画像を読み込んでいる `<img src>` に `?v=日付` を付ける（例: works/club-nanae.html の club-nanae-2〜5.jpg）。
