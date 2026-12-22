@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#191c1e);--ink:light-dark(#15191b,#f1f3f3);--sub:light-dark(#566065,#a9b3b7);--line:light-dark(#d4d9db,#363c40);--soft:light-dark(#f0f2f2,#262b2e);--rail:#1b2023;--shu:#d92b12;--shu-t:light-dark(#c42408,#ff8068)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191c1e);--ink:light-dark(#15191b,#f1f3f3);--sub:light-dark(#566065,#a9b3b7);--line:light-dark(#d4d9db,#363c40);--soft:light-dark(#f0f2f2,#262b2e);--btn:light-dark(#eceff0,#2a3034);--btnl:light-dark(#c3cacd,#4d565b);--rail:#1b2023;--shu:#d92b12;--shu-t:light-dark(#c42408,#ff8068)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
@@ -33,12 +33,15 @@ h1{font-size:16px;line-height:1.25;margin:0;flex:1;overflow:hidden;text-overflow
 h1 small{display:block;font-weight:400;font-size:13px;color:var(--sub);overflow:hidden;text-overflow:ellipsis}
 header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 @media(hover:hover){header button:hover,.pop button:hover{background:var(--soft)}}
+#uu{display:inline-block;min-width:1.1em;text-align:center}#tround[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 #scale.bad b{color:var(--shu-t)}#scale.est b::after{content:'（推定）';font-weight:400;font-size:13px;color:var(--shu-t)}
 #open{background:var(--ink);color:var(--bg);font-weight:700;padding:0 14px}
 </style>
 <header>
   <h1><span id="fname">Sunp（図面計測アプリ）</span><small id="finfo">図面を読み込んでいます</small></h1>
   <button id="scale" hidden aria-label="縮尺"><svg class="i w" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg><span class="w">縮尺</span><b id="sct"></b></button>
+  <button id="tround" title="寸法を10mm単位に四捨五入して表示"><svg class="i w" viewBox="0 0 24 24"><path d="M4 9.500c2.700-3 5.300-3 8 0s5.300 3 8 0M4 16c2.700-3 5.300-3 8 0s5.300 3 8 0"/></svg>四捨</button>
+  <button id="tunit" title="面積の単位を ㎡・坪・畳 で切り替え"><span class="w">単位</span><b id="uu">㎡</b></button>
   <button id="disp" aria-label="表示の切り替え"><svg class="i" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5zM3 14l9 5 9-5"/></svg><span class="w">表示</span></button>
   <button id="list" aria-label="計測一覧"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="w">一覧</span><b id="cnt">0</b></button>
   <button id="open">開く</button>
@@ -47,7 +50,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 
 <style>
 #rail{background:var(--rail);color:#fff;display:flex;flex-direction:column;gap:4px;padding:8px 6px;overflow-y:auto}
-#uu{font-size:19px;height:24px;line-height:24px;white-space:nowrap}#rail button{min-height:58px;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1;flex:none;padding:0}
+#rail button{min-height:58px;display:grid;place-items:center;align-content:center;gap:3px;font-size:13px;line-height:1;flex:none;padding:0}
 @media(hover:hover){#rail button:hover{background:#333b40}}
 #rail button[aria-pressed=true]{background:#fff;color:#15191b;font-weight:700}
 #rail hr{width:40px;border:0;border-top:1px solid #4a5358;margin:4px auto}
@@ -61,12 +64,10 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
   <button data-tool="dist"><svg class="i" viewBox="0 0 24 24"><path d="M4 12h16M4 7v10M20 7v10"/></svg>距離</button>
   <button data-tool="chain"><svg class="i" viewBox="0 0 24 24"><path d="m4 18 5-9 5 5 6-9"/><circle cx="4" cy="18" r="1.4"/><circle cx="9" cy="9" r="1.4"/><circle cx="14" cy="14" r="1.4"/><circle cx="20" cy="5" r="1.4"/></svg>連続</button>
   <button data-tool="area"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h11v5h5v8H4z"/><path d="m7 16 7-7M11 17l5-5" stroke-width="1.2"/></svg>面積</button>
-  <button data-tool="sum"><svg class="i" viewBox="0 0 24 24"><path d="M18 8V5H6l7 7-7 7h12v-3"/></svg>合計</button>
+  <button data-tool="sum"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h11v5h5v11H9v-5H4z"/></svg>結合</button>
   <hr>
   <button class="t" id="tsnap"><svg class="i" viewBox="0 0 24 24"><path d="M6 4v8a6 6 0 0 0 12 0V4M6 8h4M14 8h4M10 4v8a2 2 0 0 0 4 0V4M6 4h4M14 4h4"/></svg>吸着</button>
   <button class="t" id="tortho" title="shiftキーを押している間だけ直交にできます"><svg class="i" viewBox="0 0 24 24"><path d="M5 4v15h15M5 14h5v5"/></svg>直交</button>
-  <button class="t" id="tround" title="寸法を10mm単位に四捨五入して表示"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500c2.700-3 5.300-3 8 0s5.300 3 8 0M4 16c2.700-3 5.300-3 8 0s5.300 3 8 0"/></svg>四捨</button>
-  <button id="tunit" title="面積の単位を ㎡・坪・畳 で切り替え"><b id="uu">㎡</b>単位</button>
   <button class="t" id="twall" title="壁を見つけて中心線を入れる"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/><path d="M2 12h7M11.500 12h1M15 12h7" stroke-width="1.500"/></svg>壁芯</button>
   <button class="hlp"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.700 2.700 0 1 1 4 2.400c-.9.500-1.300 1-1.300 2M12 17v.1"/></svg>使い方</button>
   <a class="home" href="https://www.sgyk.jp/" target="_blank" rel="noopener" aria-label="株式会社エスジーのホームページを開く"><svg class="i" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 10v10h12V10M10 20v-6h4v6"/></svg>sgyk.jp</a>
@@ -83,15 +84,16 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 #read b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;color:#c42408;white-space:nowrap}
 #read b small{font-size:17px;margin-left:4px}
 #read span{font-size:13px;color:#4b555a}
-#act{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:#1b2023;color:#fff;padding:6px;border-radius:10px;white-space:nowrap}
+#act{position:absolute;left:0;top:12px;width:max-content;display:flex;gap:6px;background:#1b2023;color:#fff;padding:6px;border-radius:10px;white-space:nowrap}
 #act button{padding:0 16px}#act #done{background:#d92b12;font-weight:700}
 #zoom{position:absolute;right:12px;bottom:14px;display:grid;background:#fff;border:1px solid #b9c1c5;border-radius:8px;overflow:hidden}
 #zoom button{width:46px;border-radius:0;display:grid;place-items:center;font-size:13px}
 #zoom button+button{border-top:1px solid #d4d9db}
 #lev{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(460px,calc(100% - 150px));background:#fff;border:2px solid #0b63c9;border-radius:10px;padding:13px 16px 12px;box-shadow:0 6px 22px #0003;z-index:1}#lev p{margin:0 0 8px;line-height:1.5}#lm{font-weight:700}#ls{font-size:14px;color:#0b63c9}#lev div{display:flex;flex-wrap:wrap;gap:8px}#lev button{flex:1 1 auto;border:1.5px solid #b9c1c5;padding:0 14px}#lev #lp{flex:1 1 100%;background:#0b63c9;border-color:#0b63c9;color:#fff;font-weight:700}#lev.ask{bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));padding:18px 20px;box-shadow:0 0 0 2000px #0005}#lev.ask #lm{font-size:17px}#lev.ask #ls{color:#4b555a}
 #cal{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(440px,calc(100% - 150px));background:#fff;border:2px solid #0b63c9;border-radius:10px;padding:13px 16px 6px;box-shadow:0 6px 22px #0003}#cal p{margin:0 0 6px;line-height:1.5}#cm{font-weight:700}#cs{color:#0b63c9;font-size:14px}#cal div{display:flex;align-items:center;gap:8px}#cv{flex:1;height:46px;font-size:18px;border:1.5px solid #566065;border-radius:6px;background:#fff;color:#15191b;padding:0 12px;-webkit-user-select:text;user-select:text}#cok{background:#0b63c9;color:#fff;font-weight:700;padding:0 20px;height:46px}#cal .cl{justify-content:space-between}#cal .cl button{font-size:14px;color:#4b555a;padding:0 4px}
-#sbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - 150px);width:max-content;background:#fff;border:1.5px solid #15191b;border-radius:10px;padding:9px 9px 9px 16px;box-shadow:0 6px 22px #0003}#sbar div{margin-right:10px}#sbar b,#sbar span{display:block;font-variant-numeric:tabular-nums;line-height:1.35}#sbar span{font-size:14px;color:#4b555a}#sbar button{padding:0 14px;flex:none}#sbar #sy{background:#d92b12;color:#fff;font-weight:700}
-#wbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #0b63c9;border-radius:10px;padding:4px 5px 4px 14px;white-space:nowrap}#wbar b{color:#0b63c9;margin-right:6px;font-variant-numeric:tabular-nums}#wbar button{padding:0 14px}#wbar [aria-pressed=true]{background:#0b63c9;color:#fff;font-weight:700}
+#ebar{position:absolute;left:0;top:12px;width:max-content;display:flex;align-items:center;gap:2px;background:#fff;border:1.5px solid #15191b;border-radius:10px;padding:4px 4px 4px 14px;white-space:nowrap;max-width:calc(100% - 24px);box-sizing:border-box;box-shadow:0 6px 22px #0002}#ebar b{margin-right:8px;overflow:hidden;text-overflow:ellipsis}#ebar button{padding:0 14px;flex:none}#ebar #ec{padding:0 10px;color:#56606a}#ebar.md{border-color:#0b63c9}#ebar.md b{color:#0b63c9}#ebar.md #ex{background:#0b63c9;color:#fff;font-weight:700;}
+#sbar{position:absolute;left:0;top:12px;box-sizing:border-box;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);width:max-content;background:#fff;border:1.5px solid #15191b;border-radius:10px;padding:7px 7px 7px 16px;box-shadow:0 6px 22px #0003}#sbar div{margin-right:10px}#sbar b,#sbar span{display:block;font-variant-numeric:tabular-nums;line-height:1.35}#sbar span{font-size:14px;color:#4b555a}#sbar button{padding:0 14px;flex:none}#sbar #sy{background:#d92b12;color:#fff;font-weight:700}
+#wbar{position:absolute;left:0;top:12px;width:max-content;display:flex;align-items:center;gap:4px;background:#fff;border:1.5px solid #0b63c9;border-radius:10px;padding:4px 5px 4px 14px;white-space:nowrap}#wbar b{color:#0b63c9;margin-right:6px;font-variant-numeric:tabular-nums}#wbar button{padding:0 14px}#wbar [aria-pressed=true]{background:#0b63c9;color:#fff;font-weight:700}
 #pages{position:absolute;left:12px;bottom:14px;display:flex;align-items:center;background:#fff;border:1px solid #b9c1c5;border-radius:8px;font-variant-numeric:tabular-nums;white-space:nowrap}#pages button{width:44px;display:grid;place-items:center}
 #empty{position:absolute;inset:0;margin:auto;height:max-content;width:min(400px,calc(100% - 40px));text-align:center}#empty b{font-size:24px;line-height:1.3}#empty p{margin:10px 0 18px;color:#4b555a}#empty button{background:#15191b;color:#fff;font-weight:700;padding:0 26px;min-height:50px}
 #msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));background:#fff;border:1.5px solid #15191b;border-radius:8px;padding:18px 20px;box-shadow:0 8px 30px #0003}
@@ -102,6 +104,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
   <canvas id="base"></canvas><canvas id="over" aria-label="図面。タップした点を計測します"></canvas>
   <div id="tl"><div id="read" aria-live="polite"><b id="rv"></b><span id="rs">図面を読み込んでいます</span></div><div id="ur" hidden><button id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="やり直す"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></div></div>
   <div id="act" hidden><button id="cancel">やめる</button><button id="back">1点戻す</button><button id="done">完了</button></div>
+  <div id="ebar" hidden><b id="en"></b><button id="e1">点を直す</button><button id="e2">差し引き</button><button id="e3">壁面積</button><button id="ed">この点を消す</button><button id="eh">引いた所を消す</button><button id="ex">終わる</button><button id="ec" aria-label="選択をやめる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="sbar" hidden><div><b id="sq"></b><span id="se"></span></div><button id="sn">やめる</button><button id="sy">結合する</button></div>
   <div id="lev" hidden><p id="lm"></p><p id="ls"></p><div><button id="lp">2点を選んで水平にする</button><button id="la"></button><button id="lx"></button></div></div>
   <div id="cal" hidden><p id="cm"></p><p id="cs"></p><div><input id="cv" inputmode="decimal" autocomplete="off" aria-label="実際の寸法 mm" placeholder="実際の寸法"><span>mm</span><button id="cok">決定</button></div><div class="cl"><button id="cpick">縮尺を一覧から選ぶ</button><button id="cno">あとで</button></div></div>
@@ -151,10 +154,22 @@ aside .foot{display:none;align-items:center;justify-content:space-between;margin
 @media(max-width:600px){.hl{display:none}.hb{display:inline}#rail .hlp{display:none}}
 #pout{inset:0;margin:auto;width:min(760px,calc(100vw - 24px));height:max-content;max-height:calc(100% - 32px);right:0;top:0}
 #pout .seg{display:flex;gap:8px;padding:12px 16px 4px}#pout .seg button{flex:1;border:1.5px solid var(--line)}#pout .seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}#pout img{display:block;max-width:calc(100% - 32px);max-height:52vh;margin:10px auto;border:1px solid var(--line);background:#fff}#pout #pot{font-size:15px;color:var(--ink);text-align:center;min-height:1.5em}
+#pwh .wh,#pwh .op label{gap:8px}#pwh .wh input{flex:1;min-width:0}#pwh .wh input,#pwh .op input{font-size:16px;border:1.5px solid var(--sub);border-radius:6px;background:none;height:44px;padding:0 10px;box-sizing:border-box;text-align:right}#pwh .wh{padding:10px 16px 2px;font-weight:700}#pwh h2{font-size:14px}#pwh .op{display:grid;grid-template-columns:1fr 1fr 56px 40px;gap:6px;align-items:end;padding:4px 8px 4px 16px}#pwh .op label{display:block;padding:0;min-height:0;font-size:13px;color:var(--sub)}#pwh .op input{width:100%;color:var(--ink);display:block}#pwh .op button{display:grid;place-items:center;color:var(--sub);padding:0}#pwh .wa{display:flex;gap:6px;padding:8px 16px}#pwh .wa button{flex:1 1 auto;border:1.5px solid var(--line);padding:0 6px;white-space:nowrap;font-size:14px}#pwh #wil{font-size:14px}.wres{margin:8px 16px;padding:10px 0 2px;border-top:2px solid var(--ink)}.wres b{display:block;font-size:26px;line-height:1.2;color:var(--shu-t);font-variant-numeric:tabular-nums}.wres b.er{font-size:15px}.wres span{font-size:13px;color:var(--sub)}#rows .v .wl{display:block;color:var(--ink)}
+/* 押せる所は薄いグレー地に枠、読むだけの所は白地 */
+header{gap:6px}header button,.ph button{background:var(--btn);border:1px solid var(--btnl)}#open{border-color:var(--ink)}#tround[aria-pressed=true]{border-color:var(--ink)}.ph button{color:var(--ink);min-height:40px}
+@media(hover:hover){header button:hover,.ph button:hover{background:var(--btnl)}#open:hover{background:var(--ink)}}
+#rail{gap:5px}#rail button,#rail .home{background:#2c3439;border:1px solid #4b565c}#rail .hlp,#rail .home{color:#d3dadd}#rail button[aria-pressed=true]{border-color:#fff}@media(hover:hover){#rail button:not([aria-pressed=true]):hover,#rail .home:hover{background:#3a444a}}
+#ur,#zoom,#pages{background:#eceff0}#ur button+button,#zoom button+button{border-color:#b9c1c5}#pages b{background:#fff;align-self:stretch;display:grid;place-items:center;padding:0 10px}
+#ebar button,#sbar button,#wbar button,#cal .cl button{background:#eceff0;border:1px solid #c0c8cb;border-radius:6px}#ebar{gap:5px}#ebar b{margin-right:5px}#ebar button{padding:0 12px}#ebar.md #ex,#wbar [aria-pressed=true]{background:#0b63c9;border:1px solid #0b63c9}#sbar #sy{border-color:#d92b12}
+#act button{background:#3a444a;border:1px solid #5a666c}#act #done{border-color:#d92b12}
+.two button,aside .foot .hlp{background:var(--btn)}
+@media(hover:hover){#ur button:hover:not(:disabled),#zoom button:hover,#pages button:hover:not(:disabled),#ebar button:not(#ex):hover,#sbar button:not(#sy):hover{background:#dde2e4}}
+#pclr{inset:0;margin:auto;height:max-content;padding:20px;box-shadow:0 0 0 2000px #0006}#pclr p{margin:0 0 16px;font-size:17px;font-weight:700;color:var(--ink);line-height:1.5}#pclr div{display:flex;gap:10px}#pclr button{flex:1;border:1px solid var(--btnl);background:var(--btn);min-height:48px}#pclr #pcy{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
+#rows .on{box-shadow:inset 5px 0 0 var(--shu)}
 #shot{inset:0;margin:auto;width:min(900px,calc(100vw - 24px));height:max-content;right:0}
 #shot img{display:block;width:calc(100% - 32px);margin:8px 16px;border:1px solid var(--line);-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 @media(max-width:899px){aside{position:fixed;right:0;top:57px;bottom:0;z-index:4;box-shadow:-8px 0 26px #0003;width:min(320px,100vw)}}
-@media(max-width:600px){#scale.est b::after{content:'?'}#act:not([hidden])~#pages,#sbar:not([hidden])~#pages,#sbar:not([hidden])~#zoom,#cal:not([hidden])~#zoom,#lev:not([hidden])~#zoom,#lev:not([hidden])~#pages,#cal:not([hidden])~#pages{display:none}#cal{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px 2px}#lev:not(.ask){left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px}#sbar{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap}#sbar div{flex:1 1 100%}#sbar button{flex:1;border:1px solid #b9c1c5}#wbar{left:8px;bottom:66px;transform:none}#wbar button{padding:0 10px}body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#rail{grid-row:3;flex-direction:row;overflow-x:auto;padding:5px;gap:2px;justify-content:space-between}#rail button{min-height:50px;min-width:36px;flex:1 0 36px;font-size:13px}#rail hr,#rail .home{display:none}aside .foot{display:flex}.w{display:none}header{padding-left:10px;gap:0}header button{padding:0 8px}#open{padding:0 11px;margin-left:4px}#read b{font-size:28px}#act{bottom:8px;left:8px;transform:none}#act button{padding:0 11px}aside{bottom:60px}}
+@media(max-width:600px){#scale.est b::after{content:'?'}#cal:not([hidden])~#zoom,#lev:not([hidden])~#zoom,#lev:not([hidden])~#pages,#cal:not([hidden])~#pages{display:none}#cal{left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px 2px}#lev:not(.ask){left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:10px 12px}#sbar{width:calc(100% - 16px);max-width:none;padding:5px 5px 5px 12px;gap:5px}#sbar div{flex:1 1 0;min-width:0;margin-right:2px}#sbar b{font-size:14px;line-height:1.3}#sbar span{font-size:12.5px;line-height:1.3}#sbar button{padding:0 9px}#ebar{width:calc(100% - 16px);max-width:none;padding:3px}#ebar b{display:none}#ebar button{padding:0 4px;flex:1 1 auto}#ebar #ec{padding:0 6px;flex:none}#ebar.md{flex-wrap:wrap}#ebar.md b{display:block;flex:1 1 auto;margin:0;padding:5px 8px}#ebar.md button{flex:0 1 auto;padding:0 12px}#ebar.pt b{display:none}#ebar.pt button{flex:1 1 auto}#wbar button{padding:0 10px}body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#rail{grid-row:3;flex-direction:row;overflow-x:auto;padding:5px;gap:4px;justify-content:space-between}#rail button{min-height:50px;min-width:36px;flex:1 0 36px;font-size:13px}#rail hr,#rail .home{display:none}aside .foot{display:flex}.w{display:none}header{padding:6px 8px 6px 10px;gap:4px}header button{padding:0 6px}header .i.w{display:none}#tunit{min-width:36px;justify-content:center}#open{padding:0 9px}#read b{font-size:28px}#act button{padding:0 11px}aside{bottom:60px}}
 /* ホーム画面から開いたとき、画面の切り欠きや下のバーを避ける */
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 .pop{margin-top:env(safe-area-inset-top)}
@@ -177,7 +192,10 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <ol><li>「開く」から図面を選ぶ</li><li><span class="hl">左</span><span class="hb">下</span>の道具を選び、図面をタップして測る</li><li>2本指で移動・拡大、2本指で軽くタップすると1つ戻る</li></ol>
   <p>縮尺は自動で判定します。<br>初めに、寸法の分かる所を1か所測って確認して下さい。<br>合わない時は「縮尺」で直せます。</p>
   <h3>道具</h3>
-  <dl><dt>距離</dt><dd>2点間の寸法</dd><dt>連続</dt><dd>続けてタップした各区間と合計の長さ</dd><dt>面積</dt><dd>角を順にタップして面積と周長</dd><dt>合計</dt><dd>測った面積を2つ以上選んで結合</dd><dt>吸着</dt><dd>線の端や交点にぴったり合わせる</dd><dt>直交</dt><dd>水平・垂直だけを測る</dd><dt>四捨</dt><dd>縦横比で微妙なズレがある時はコレ、寸法の一桁目を四捨五入</dd><dt>単位</dt><dd>面積を ㎡・坪・畳 に切り替え</dd><dt>壁芯</dt><dd>壁の中心線を表示（PDFは縮尺を決めてから）</dd></dl>
+  <dl><dt>距離</dt><dd>2点間の寸法</dd><dt>連続</dt><dd>続けてタップした各区間と合計の長さ</dd><dt>面積</dt><dd>角を順にタップして面積と周長</dd><dt>結合</dt><dd>測った面積を2つ以上選んで結合</dd><dt>吸着</dt><dd>線の端や交点にぴったり合わせる</dd><dt>直交</dt><dd>水平・垂直だけを測る</dd><dt>壁芯</dt><dd>壁の中心線を表示（PDFは縮尺を決めてから）</dd><dt>四捨</dt><dd>（上のバー）縦横比で微妙なズレがある時はコレ、寸法の一桁目を四捨五入</dd><dt>単位</dt><dd>（上のバー）面積を ㎡・坪・畳 に切り替え</dd></dl>
+  <h3>測った後に</h3>
+  <p>測り終わった時か、図面の数字をタップした時に、図面の上の方にボタンが出ます。「一覧」から選んでも出ます。</p>
+  <dl><dt>点を直す</dt><dd>丸い点を動かして直す。＋を動かすと点が増える</dd><dt>差し引き</dt><dd>吹き抜けや柱など、囲んだ所を面積から引く</dd><dt>壁面積</dt><dd>天井高を入れて「周長×高さ」を計算。ドアや窓も引ける</dd></dl>
   <h3>iPhone・iPadでアプリのように使う</h3>
   <ol><li>Safariで <a href="https://www.sgyk.jp/keisoku/" target="_blank" rel="noopener">www.sgyk.jp/keisoku</a> を開く</li><li>共有ボタン（□に↑）を押す（無ければ「…」の中）</li><li>「ホーム画面に追加」→「追加」</li><li>追加したアイコンから、電波のある所で一度開く</li></ol>
   <p>次からは電波がなくても使えます。<br>図面は先に端末へ保存しておいて下さい。</p>
@@ -190,7 +208,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v10</p>
+  <p id="ver">v17</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -198,25 +216,33 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <button class="big" id="wgo">認識し直す</button><p>認識し直すと、手で直した芯は元に戻ります。</p>
 </div>
 <div class="pop" id="pscale" hidden>
-  <div id="spdf"><h2>傾き補正</h2><p id="lvt"></p><button class="big" id="lv2">2点を選んで水平にする</button><button class="f" id="lv0">傾き補正を取り消す</button><h2>縮尺</h2><p id="sev"></p><div id="spick"></div>
+  <div id="spdf"><h2>縮尺</h2><p id="sev"></p><div id="spick"></div>
   <div class="r"><input id="sfv" inputmode="decimal" aria-label="縮尺の分母" placeholder="その他　例：75"><button id="sfb">決定</button></div></div>
-  <h2>寸法の分かる2点で合わせる</h2><button class="big" id="cal2">2点を指定する</button><p id="calt"></p>
-  <div class="r"><input id="calv" inputmode="decimal" aria-label="実際の寸法 mm" placeholder="実際の寸法 mm"><button id="calb">合わせる</button></div>
+  <h2>寸法の分かる2点で合わせる</h2><p>図面の2点をタップして、実際の寸法を入れます。</p><button class="big" id="cal2">2点を指定する</button>
   <button class="f" id="calr">図面の単位に戻す</button>
+  <div id="slev"><h2>傾き補正</h2><p id="lvt"></p><button class="big" id="lv2">2点を選んで水平にする</button><button class="f" id="lv0">傾き補正を取り消す</button></div>
 </div>
+<div class="pop" id="pclr" role="alertdialog" aria-labelledby="pcm" hidden><p id="pcm"></p><div><button id="pcn">やめる</button><button id="pcy">すべて消す</button></div></div>
 <div class="pop" id="popen" hidden>
   <h2>図面を開く</h2><p>CADから書き出したDXFかPDFを選びます。図面はこの端末の中だけで読み込みます。</p>
   <button class="big" id="pick">ファイルを選ぶ</button><h2 id="rh">最近の図面</h2><div id="recent"></div>
 </div>
+<div class="pop" id="pwh" role="dialog" aria-label="壁面積" hidden><div class="ph"><h2 id="wt"></h2><button id="whx">閉じる</button></div>
+  <label class="wh">天井高<input id="wh" inputmode="decimal" autocomplete="off">mm</label>
+  <h2>開口部を引く（幅・高さは mm）</h2><div id="wo"></div>
+  <div class="wa"><button id="wa1">＋ ドア</button><button id="wa2">＋ 掃き出し窓</button><button id="wa3">＋ 腰窓</button></div>
+  <label id="wil"><input type="checkbox" id="wi">引いた所の周囲も壁に入れる（吹き抜けは外す）</label>
+  <div class="wres"><b id="wr"></b><span id="wf"></span></div>
+  <button class="big" id="wok">決定</button><button class="f" id="wdel">壁面積を消す</button></div>
 <div class="pop" id="pout" hidden><div class="ph"><h2>計測図のPDF</h2><button id="pox">閉じる</button></div>
   <div class="seg"><button id="poa">図面全体</button><button id="pov">今の画面の範囲</button></div>
   <img id="poi" alt="できあがったPDFの見本" hidden><p id="pot" aria-live="polite"></p><p id="pon" hidden></p><button class="big" id="pos" disabled>PDFを保存</button></div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=247206ff14"></script>
-<script src="pdfx.js?v=247206ff14"></script>
-<script src="pdfout.js?v=247206ff14"></script>
-<script src="walls.js?v=247206ff14"></script>
-<script src="clip.js?v=247206ff14"></script>
-<script src="app.js?v=247206ff14"></script>
+<script src="dxf.js?v=42a9a8ce94"></script>
+<script src="pdfx.js?v=42a9a8ce94"></script>
+<script src="pdfout.js?v=42a9a8ce94"></script>
+<script src="walls.js?v=42a9a8ce94"></script>
+<script src="clip.js?v=42a9a8ce94"></script>
+<script src="app.js?v=42a9a8ce94"></script>
 </body></html>
