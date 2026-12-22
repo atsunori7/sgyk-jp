@@ -38,7 +38,7 @@ keisoku/       Sunp「村上式図面計測アプリ」（https://www.sgyk.jp/ke
 shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
 ```
 
-- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v9。版は画面の `#ver` に出る）。
+- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v10（2026-12-22）。版は画面の `#ver` に出る）。
   **中身は変えない**（依頼者の指示）。JavaScript で動くが、「HTML と CSS だけ」の決まりはこのフォルダには当てはめない。
   ヘッダー・フッターの共通 HTML、`?v=` の付け替え、sitemap.xml・llms.txt への追加の対象にもしない（index.html は noindex）。
   更新するときは、新しい zip の中身で丸ごと置き換える（無くなったファイルは消す）。zip は元写真フォルダか `~/Downloads/` にある（名前は keisoku.zip や keisoku_v6.zip など、版で変わることがある）。
@@ -50,7 +50,7 @@ shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk
   例外（依頼者の指示、2026-12-22）: ツールの中の名前を「Sunp（図面計測アプリ）」に書き換えた。**新しい zip で丸ごと置き換えたら、zip の名前を確かめ、違えば付け直す**（付け直したことを依頼者に伝える）。
   書き換えたのは index.html の `<title>` と見出し `<span id="fname">`、`apple-mobile-web-app-title`（ホーム画面の名前、"Sunp"）、
   manifest.json の `name`（Sunp（図面計測アプリ））と `short_name`（Sunp）、pdfout.js の `setCreator`（PDF の作成ソフト名）。
-  ファイルを変えたら、端末に保存済みの古い版が入れ替わるよう sw.js の `VERSION` も変える（そのときは FILES の中身の sha256 の先頭 10 文字にした。今は `23d76270e7`）。
+  ファイルを変えたら、端末に保存済みの古い版が入れ替わるよう sw.js の `VERSION` も変える（そのときは FILES の中身の sha256 の先頭 10 文字にした。今は `df2cf6810b`）。
   元の名前は「村上式図面計測ツール」（短い名前は「図面計測」）。スマホ幅ではツールの見出しが「Sunp（図面計…」のように途中で切れる（ツール側の作り。前の名前も切れていた）。
 - `shikichizu/` は依頼者から受け取った zip の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18 に shikichizu_1.zip、同じ日に shikichizu_3.zip へ差し替え）。
   zip は `~/Downloads/` か元写真フォルダにある。更新するときは keisoku/ と同じく丸ごと置き換える（zip の `img/` のロゴが変わっていなければ images/ はそのまま）。

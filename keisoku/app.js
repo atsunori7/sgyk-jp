@@ -171,11 +171,11 @@ const HINT={lev:['傾き補正：1点目をクリック','傾き補正：2点目
 function read(){const p=tool==='lev'?[]:live();let n='',un='',s='';if(tool==='lev'){$('rv').hidden=true;$('rs').textContent=HINT.lev[cur.length?1:0];return}
   if(p.length>1&&cur.length){const v=val({k:tool==='area'&&p.length>2?'area':tool==='dist'?'dist':'chain',p});n=v.n;un=v.u;s=v.s}
   else if(cur.length)s=HINT[tool][1];else if(ms[sel]){const v=val(ms[sel]);n=v.n;un=v.u;s=ms[sel].n+'　'+v.s}else s=HINT[tool][0];
-  if(D?.pdf&&!doc.factor&&n)s='縮尺が未設定です。紙の上の寸法を表示しています';$('rv').textContent=n;if(n){const e=document.createElement('small');e.textContent=un;$('rv').append(e)}$('rv').hidden=!n;$('rs').textContent=s}
+  if(D?.pdf&&!doc.factor&&n)s='縮尺が未設定です。紙の上の寸法を表示しています';$('rv').textContent=n;if(n){const e=document.createElement('small');e.textContent=un;$('rv').append(e)}$('rv').hidden=!n;$('rs').textContent=s;seat()}
 
 /* ---- 画面部品 ---- */
 function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('tsnap').setAttribute('aria-pressed',opt.snap);$('tortho').setAttribute('aria-pressed',ortho());$('tround').setAttribute('aria-pressed',!!opt.round);$('twall').setAttribute('aria-pressed',!!wl?.on);$('uu').textContent=AU().u;$('tunit').setAttribute('aria-label',`面積の単位。今は${AU().u}`);$('wbar').hidden=!wl?.on||!!cur.length||tool==='sum'||tool==='cal'||!!lev;calBar();levBar();sumBar();$('wn').textContent=wl?`壁芯 ${wl.L.length}本`:'';$('wed').setAttribute('aria-pressed',tool==='wall');if(!wl?.on)$('pwall').hidden=true;
-  $('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('cnt').textContent=ms.length;$('act').hidden=!cur.length||tool==='cal'||tool==='lev';$('done').hidden=tool==='dist';$('back').hidden=tool==='dist';$('done').disabled=cur.length<(tool==='area'?3:2);$('clear').disabled=$('copy').disabled=!ms.length;
+  $('ur').hidden=!D;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('cnt').textContent=ms.length;$('act').hidden=!cur.length||tool==='cal'||tool==='lev';$('done').hidden=tool==='dist';$('back').hidden=tool==='dist';$('done').disabled=cur.length<(tool==='area'?3:2);$('clear').disabled=$('copy').disabled=!ms.length;
   $('none').hidden=!!ms.length;const ord=[];ms.forEach((m,i)=>{if(m.k==='area'&&grp(m))return;ord.push(i);if(m.k==='sum')mem(m).forEach(z=>{const j=ms.indexOf(z);if(!ord.includes(j))ord.push(j)})});
   $('rows').replaceChildren(...ord.map(i=>{const m=ms[i],sub=m.k==='area'&&!!grp(m),v=val(m),li=document.createElement('li'),a=document.createElement('input'),d=document.createElement('button'),b=document.createElement('button'),n=document.createElement('b'),un=document.createElement('small'),s=document.createElement('span');
     a.value=m.n;a.id='n'+i;a.setAttribute('aria-label','名前');a.onchange=()=>{push();m.n=a.value.trim()||KN[m.k];ui();save()};
@@ -188,7 +188,9 @@ function ui(){tint();document.querySelectorAll('[data-tool]').forEach(b=>b.setAt
   const A=ms.filter(m=>m.k==='area'),Ls=ms.filter(m=>m.p&&m.k!=='area'),sm=$('sum');sm.replaceChildren();const r=(a,b)=>{const p=document.createElement('span'),q=document.createElement('b');p.textContent=a;q.textContent=b;if(a==='周長の合計')p.className=q.className='s';sm.append(p,q)};
   const Q=ms.filter(m=>m.k==='sum'),once=Q.flatMap(m=>m.ids),ok=new Set(once).size===once.length,T1=ok?[...Q,...A.filter(m=>!grp(m))]:A;if(A.length>1){const ta=add2(T1.map(m=>m.k==='sum'?val(m).A:aN(m)));r('面積の合計',`${ua(ta)} ${AU().u}`);if(opt.au)r('',f2(ta)+' ㎡');r('周長の合計',f2(add2(T1.map(m=>m.k==='sum'?val(m).P:pN(m))))+' m')}if(Ls.length>1)r('長さの合計',fm(Ls.reduce((s,m)=>s+val(m).t,0))+' mm');sm.hidden=!sm.childNodes.length;
   over()}
-let tt=0;function toast(s,t=2600){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,t)}
+// お知らせが左上の数字や「戻る」に重なるときは、その下に出す
+function seat(){const t=$('toast');if(t.hidden)return;t.style.top='';const a=t.getBoundingClientRect(),b=$('tl').getBoundingClientRect();if(a.left<b.right+8)t.style.top=b.bottom-stage.getBoundingClientRect().top+8+'px'}
+let tt=0;function toast(s,t=2600){$('toast').textContent=s;$('toast').hidden=false;seat();clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,t)}
 function msg(s){$('mt').textContent=s;$('msg').hidden=false}
 const side=o=>{$('side').hidden=!o;ls.set('side',o)};
 const pops=['phelp','pout','pdisp','popen','shot','pscale','pwall'],shut=x=>pops.forEach(p=>p!==x&&($(p).hidden=true));

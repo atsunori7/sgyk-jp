@@ -38,8 +38,6 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 </style>
 <header>
   <h1><span id="fname">Sunp（図面計測アプリ）</span><small id="finfo">図面を読み込んでいます</small></h1>
-  <button id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button id="redo" aria-label="やり直す"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
   <button id="scale" hidden aria-label="縮尺"><svg class="i w" viewBox="0 0 24 24"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/></svg><span class="w">縮尺</span><b id="sct"></b></button>
   <button id="disp" aria-label="表示の切り替え"><svg class="i" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5zM3 14l9 5 9-5"/></svg><span class="w">表示</span></button>
   <button id="list" aria-label="計測一覧"><svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span class="w">一覧</span><b id="cnt">0</b></button>
@@ -78,7 +76,10 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 #stage{position:relative;overflow:hidden;background:#fff;touch-action:none;color:#15191b}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #base{transform-origin:0 0}
-#read{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);background:#fff;border:1.5px solid #15191b;border-radius:6px;padding:8px 14px 9px;pointer-events:none}
+#tl{position:absolute;left:12px;top:12px;max-width:calc(100% - 24px);display:flex;align-items:flex-start;gap:8px;pointer-events:none}
+/* 数字が変わっても「戻る」の位置が動かないよう、幅を決めておく */
+#ur{display:flex;flex:none;background:#fff;border:1.5px solid #15191b;border-radius:6px;overflow:hidden;pointer-events:auto;touch-action:manipulation}#ur button{width:48px;min-height:46px;border-radius:0;display:grid;place-items:center}#ur button+button{border-left:1px solid #d4d9db}#ur button:active:not(:disabled){background:#e6eaec}
+#read{box-sizing:border-box;width:206px;min-width:min-content;min-height:49px;display:flex;flex-direction:column;justify-content:center;background:#fff;border:1.5px solid #15191b;border-radius:6px;padding:8px 14px 9px;pointer-events:none}
 #read b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;color:#c42408;white-space:nowrap}
 #read b small{font-size:17px;margin-left:4px}
 #read span{font-size:13px;color:#4b555a}
@@ -99,7 +100,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 </style>
 <main id="stage">
   <canvas id="base"></canvas><canvas id="over" aria-label="図面。タップした点を計測します"></canvas>
-  <div id="read" aria-live="polite"><b id="rv"></b><span id="rs">図面を読み込んでいます</span></div>
+  <div id="tl"><div id="read" aria-live="polite"><b id="rv"></b><span id="rs">図面を読み込んでいます</span></div><div id="ur" hidden><button id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="やり直す"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></div></div>
   <div id="act" hidden><button id="cancel">やめる</button><button id="back">1点戻す</button><button id="done">完了</button></div>
   <div id="sbar" hidden><div><b id="sq"></b><span id="se"></span></div><button id="sn">やめる</button><button id="sy">結合する</button></div>
   <div id="lev" hidden><p id="lm"></p><p id="ls"></p><div><button id="lp">2点を選んで水平にする</button><button id="la"></button><button id="lx"></button></div></div>
@@ -189,7 +190,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v9</p>
+  <p id="ver">v10</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -212,10 +213,10 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <img id="poi" alt="できあがったPDFの見本" hidden><p id="pot" aria-live="polite"></p><p id="pon" hidden></p><button class="big" id="pos" disabled>PDFを保存</button></div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=64a10b3074"></script>
-<script src="pdfx.js?v=64a10b3074"></script>
-<script src="pdfout.js?v=64a10b3074"></script>
-<script src="walls.js?v=64a10b3074"></script>
-<script src="clip.js?v=64a10b3074"></script>
-<script src="app.js?v=64a10b3074"></script>
+<script src="dxf.js?v=247206ff14"></script>
+<script src="pdfx.js?v=247206ff14"></script>
+<script src="pdfout.js?v=247206ff14"></script>
+<script src="walls.js?v=247206ff14"></script>
+<script src="clip.js?v=247206ff14"></script>
+<script src="app.js?v=247206ff14"></script>
 </body></html>
