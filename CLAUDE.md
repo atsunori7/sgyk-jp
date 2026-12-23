@@ -36,6 +36,7 @@ images/works/  物件の写真（<slug>-1.jpg 〜 <slug>-5.jpg）
 images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数枚なら slug-1.jpg, slug-2.jpg）
 keisoku/       Sunp「村上式図面計測アプリ」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
 shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
+sunp/          iPhone・iPad アプリ「Sunp」のサポートページとプライバシーポリシー（https://www.sgyk.jp/sunp/）。サイトとは別のもの
 ```
 
 - `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v17（2026-12-23）。版は画面の `#ver` に出る）。
@@ -65,6 +66,11 @@ shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk
   PDF を読むときだけ pdf.js を cdnjs.cloudflare.com から読み込む（図面そのものは外に送らない）。
   claude.ai の中で動かしたときだけ出るボタン（「Claudeで読み取る」など）は、sgyk.jp では出ない。保存は普通のダウンロード（DXF は zip に入る）。
   zip の `img/` にあった TOOLS 欄のロゴ 3 枚は `images/` に置き、金色 #a08a5a をサイトの `--accent`（#b3955a）に替えた（依頼者の指示）。
+- `sunp/` は依頼者から受け取った sunp_v1.zip（元写真フォルダにある）を展開して、そのまま置いたもの（2026-12-24）。
+  index.html（サポート）・privacy.html（プライバシーポリシー）・icon.png の 3 ファイルで、JavaScript は無い。
+  **中身は変えない**。共通 HTML・`?v=`・sitemap.xml・llms.txt の対象にせず、ほかのページからのリンクも置いていない（依頼者の指示「ほかのページは変えない」）。
+  パスは `/sunp/…` 始まり。連絡先がサイトの info@sgyk.jp と違うのは元の zip のまま。更新するときは新しい zip の中身で丸ごと置き換える。
+  ブラウザで使う `keisoku/`（同じ Sunp の名前）とは別のフォルダ。混ぜない。
 - トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）がある（依頼者の指示、2026-12-17。2026-12-18 に 3 行に）。
   アプリの名前は依頼者が 2026-12-22 に決めた（英字の名前と読み・日本語の名前）。上から
   - **Sunp**（サンプ）村上式図面計測アプリ … `keisoku/`（同じタブ）
