@@ -297,13 +297,13 @@ function editBar(){const m=ms[sel],E=tool==='edit',H=tool==='hole',ok=!!m&&/dist
   $('e1').hidden=E||H;$('e2').hidden=$('e3').hidden=E||H||!A;$('ec').hidden=E||H;$('ex').hidden=!E&&!H;$('ed').hidden=!R||R.length<=rmin(m);$('eh').hidden=!R||!hp.r;$('e3').textContent=m?.w?'壁面積を直す':'壁面積'}
 // 壁面積の画面。wd は入力中の内容
 let wd=null;const mmv=s=>{const v=num(String(s));return v>0?(v<20?v*1e3:v):0}; // 2.4 と入れたら 2.4m とみなす
-function wallOn(){const m=ms[sel];if(!/area|sum/.test(m?.k))return;if(!wok())return toast('先に「縮尺」を決めてください',3200);shut('pwh');wd={m,h:m.w?.h||opt.ch||2400,o:(m.w?.o||[]).map(q=>[...q]),x:!!m.w?.x};$('wt').textContent=m.n+'の壁面積';$('wh').value=wd.h;$('wi').checked=!wd.x;const v=val(m);$('wil').hidden=(m.k==='sum'?v.P-v.po:n2(m1(v.l))-n2(m1(v.lo)))<.01;$('wdel').hidden=!m.w;$('pwh').hidden=false;wallRows();$('pwh').scrollTop=0}
+function wallOn(){const m=ms[sel];if(!/area|sum/.test(m?.k))return;if(!wok())return toast('先に「縮尺」を決めてください',3200);shut('pwh');if(!(wd?.keep&&wd.m===m))wd={m,h:m.w?.h||opt.ch||2400,o:(m.w?.o||[]).map(q=>[...q]),x:!!m.w?.x};$('wt').textContent=m.n+'の壁面積';wd.keep=false;$('wh').value=wd.h||'';$('wi').checked=!wd.x;const v=val(m);$('wil').hidden=(m.k==='sum'?v.P-v.po:n2(m1(v.l))-n2(m1(v.lo)))<.01;$('wdel').hidden=!m.w;$('pwh').hidden=false;wallRows();$('pwh').scrollTop=0}
 function wallRows(){$('wo').replaceChildren(...wd.o.map((q,i)=>{const d=document.createElement('div'),x=document.createElement('button');d.className='op';['幅','高さ','数'].forEach((t,j)=>{const l=document.createElement('label'),n=document.createElement('input');l.textContent=t;n.inputMode=j<2?'decimal':'numeric';n.value=q[j];n.autocomplete='off';n.oninput=()=>{q[j]=j<2?mmv(n.value):Math.max(0,Math.round(num(n.value)||0));wallCalc()};if(j<2)n.onchange=()=>{if(q[j])n.value=q[j]};l.append(n);d.append(l)});x.setAttribute('aria-label','この開口部を消す');x.innerHTML='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';x.onclick=()=>{wd.o.splice(i,1);wallRows()};d.append(x);return d}));wallCalc()}
 function wallCalc(){const v=val(wd.m),w=wallOf(wd,wd.m.k==='sum'?v.P:n2(m1(v.l)),wd.m.k==='sum'?v.po:n2(m1(v.lo))),e=!wd.h?'天井高を入れてください':w.bad?'開口部が壁より大きくなっています':'';$('wr').textContent=e||`${f2(w.A)} ㎡`;$('wr').classList.toggle('er',!!e);$('wf').textContent=e?'':`周長 ${f2(w.L)} m × 高さ ${nf(wd.h/1e3,3)} m`+(w.o?` − 開口 ${f2(w.o)} ㎡`:'');$('wok').disabled=!!e}
-$('e1').onclick=editOn;$('e2').onclick=cutOn;$('e3').onclick=wallOn;$('ex').onclick=modeOff;$('ed').onclick=delPt;$('eh').onclick=delCut;$('ec').onclick=()=>{sel=-1;ui()};$('whx').onclick=()=>shut();
+$('e1').onclick=editOn;$('e2').onclick=cutOn;$('e3').onclick=wallOn;$('ex').onclick=modeOff;$('ed').onclick=delPt;$('eh').onclick=delCut;$('ec').onclick=()=>{sel=-1;ui()};$('whx').onclick=()=>{wd=null;shut()};$('pcl').onclick=()=>shut();
 $('wh').oninput=()=>{wd.h=mmv($('wh').value);wallCalc()};$('wh').onchange=()=>{if(wd.h)$('wh').value=wd.h};$('wi').onchange=()=>{wd.x=!$('wi').checked;wallCalc()};[['wa1',800,2000],['wa2',1650,2000],['wa3',1650,1100]].forEach(([i,a,b])=>$(i).onclick=()=>{wd.o.push([a,b,1]);wallRows()});
-$('wok').onclick=()=>{const m=wd.m;if(!ms.includes(m))return shut();push();m.w={h:wd.h,o:wd.o.filter(q=>q[0]&&q[1]&&q[2]),...(wd.x?{x:1}:{})};opt.ch=wd.h;ls.set('opt',opt);shut();ui();save();toast(`${m.n}の壁面積は ${f2(val(m).w.A)} ㎡ です`,3200)};
-$('wdel').onclick=()=>{const m=wd.m;push();delete m.w;shut();ui();save();toast('壁面積を消しました')};
+$('wok').onclick=()=>{const m=wd.m;if(!ms.includes(m))return shut();wd.keep=false;push();m.w={h:wd.h,o:wd.o.filter(q=>q[0]&&q[1]&&q[2]),...(wd.x?{x:1}:{})};opt.ch=wd.h;ls.set('opt',opt);shut();ui();save();toast(`${m.n}の壁面積は ${f2(val(m).w.A)} ㎡ です`,3200)};
+$('wdel').onclick=()=>{const m=wd.m;wd.keep=false;push();delete m.w;shut();ui();save();toast('壁面積を消しました')};
 
 /* ---- 壁芯 ---- */
 const pick=()=>tool==='wall'||tool==='sum'||tool==='edit';
@@ -430,8 +430,15 @@ for(const[k,i]of[['d','kd'],['t','kt'],['f','kf'],['m','km']])$(i).onchange=()=>
 $('undo').onclick=undo;$('redo').onclick=redo;$('done').onclick=()=>{gone();finish()};$('cancel').onclick=()=>{gone();cancel()};$('back').onclick=()=>{if(cur.length<2)gone();push();cur.pop();ui()};
 $('zin').onclick=()=>{if(D){zoom(1.5);save()}};$('zout').onclick=()=>{if(D){zoom(1/1.5);save()}};$('zfit').onclick=()=>{if(D){fit(D.box,.03);draw();save()}};
 for(const b of document.querySelectorAll('.hlp'))b.onclick=()=>{shut('phelp');$('phelp').hidden=false;$('phelp').scrollTop=0;$('hx').focus({preventScroll:true})};$('hx').onclick=()=>shut();
-// 説明書の外をタップしたら閉じるだけにする（点は打たない）
-for(const t of['pointerdown','click'])addEventListener(t,e=>{const h=$('phelp');if(t==='pointerdown')h.out=!h.hidden&&!h.contains(e.target);if(!h.out)return;e.stopPropagation();e.preventDefault();if(t==='click'){h.out=false;shut()}},true);
+// ポップアップの外をタップしたら、閉じるだけにする（点は打たない）。上のバーのボタンはそのまま効く。
+// 押した指が離れるまでと、そのあとのクリックは図面に渡さない
+{const eat=new Set;let ck=false;const stop=e=>{e.stopPropagation();e.preventDefault()};
+function outside(t){const p=pops.map($).find(q=>!q.hidden);if(p){if(p.contains(t))return false;const b=t.closest?.('header button,#wth');return!(b&&!['phelp','pout','pclr','pwh','shot'].includes(p.id))}
+  return innerWidth<=600&&!$('side').hidden&&!!t.closest?.('#stage')} // iPhoneの計測一覧も、横の図面をタップしたら閉じる
+function closePop(){const p=pops.map($).find(q=>!q.hidden);if(!p)return side(false);if(p.id==='pout'){pon++;po=null}if(p.id==='pwh'&&wd)wd.keep=true;shut()}
+addEventListener('pointerdown',e=>{ck=false;if(eat.size){eat.add(e.pointerId);return stop(e)}if(!outside(e.target))return;eat.add(e.pointerId);ck=true;stop(e);closePop()},true);
+for(const t of['pointermove','pointerup','pointercancel'])addEventListener(t,e=>{if(!eat.has(e.pointerId))return;e.stopPropagation();if(t!=='pointermove'){eat.delete(e.pointerId);setTimeout(()=>ck=false,400)}},true);
+addEventListener('click',e=>{if(!ck)return;ck=false;stop(e)},true)}
 $('list').onclick=()=>side($('side').hidden);$('disp').onclick=()=>{if(!D)return;shut('pdisp');panel();$('pdisp').hidden=!$('pdisp').hidden};
 $('scale').onclick=()=>{if(!D)return;shut('pscale');scalePop();$('pscale').hidden=!$('pscale').hidden};$('sfb').onclick=()=>{const v=num($('sfv').value);if(!(v>0))return toast('縮尺の分母を数字で入れてください');$('sfv').value='';setScale(v)};$('pp').onclick=()=>turn(doc.page-1);$('pn').onclick=()=>turn(doc.page+1);
 $('open').onclick=()=>{shut('popen');recent();$('popen').hidden=!$('popen').hidden};$('pick').onclick=()=>$('file').click();$('file').onchange=e=>{take(e.target.files[0]);e.target.value=''};

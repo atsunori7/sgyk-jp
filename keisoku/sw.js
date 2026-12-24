@@ -1,6 +1,6 @@
 // 電波がないときも開けるように、ツールのファイル一式を端末に保存しておく。
 // ファイルを差し替えるときは VERSION も変える（変わると、次に開いたとき新しい版になる）
-const VERSION='53ecefd373',CACHE='keisoku-'+VERSION;
+const VERSION='c2bbd50697',CACHE='keisoku-'+VERSION;
 const FILES=['./','app.js','dxf.js','pdfx.js','walls.js','clip.js','ocr.js','pdflib.js','pdfworker.js','pdfout.js','pdfwrite.js','cmaps.json','manifest.json','favicon-sg.png','icon-sg-180.png','icon-sg-192.png','icon-sg-512.png'];
 // 画像のPDFを読む部品（約8MB）。版が変わっても取り直さないよう、別に保存する
 const BIG=['ocrcore.js','ocrdata.json'],OCR='ocrfiles-1';

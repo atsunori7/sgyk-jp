@@ -39,7 +39,7 @@ shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk
 sunp/          iPhone・iPad アプリ「Sunp」のサポートページとプライバシーポリシー（https://www.sgyk.jp/sunp/）。サイトとは別のもの
 ```
 
-- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v17（2026-12-23）。版は画面の `#ver` に出る）。
+- `keisoku/` は依頼者から受け取った keisoku.zip を展開して、そのまま置いたもの（2026-12-17。同じ日に新しい版へ差し替えを重ね、今は v18（2026-12-25）。版は画面の `#ver` に出る）。
   **中身は変えない**（依頼者の指示）。JavaScript で動くが、「HTML と CSS だけ」の決まりはこのフォルダには当てはめない。
   ヘッダー・フッターの共通 HTML、`?v=` の付け替え、sitemap.xml・llms.txt への追加の対象にもしない（index.html は noindex）。
   更新するときは、新しい zip の中身で丸ごと置き換える（無くなったファイルは消す）。zip は元写真フォルダか `~/Downloads/` にある（名前は keisoku.zip や keisoku_v6.zip など、版で変わることがある）。
@@ -51,19 +51,20 @@ sunp/          iPhone・iPad アプリ「Sunp」のサポートページとプ�
   例外（依頼者の指示、2026-12-22）: ツールの中の名前を「Sunp（図面計測アプリ）」に書き換えた。**新しい zip で丸ごと置き換えたら、zip の名前を確かめ、違えば付け直す**（付け直したことを依頼者に伝える）。
   書き換えたのは index.html の `<title>` と見出し `<span id="fname">`、`apple-mobile-web-app-title`（ホーム画面の名前、"Sunp"）、
   manifest.json の `name`（Sunp（図面計測アプリ））と `short_name`（Sunp）、pdfout.js の `setCreator`（PDF の作成ソフト名）。
-  ファイルを変えたら、端末に保存済みの古い版が入れ替わるよう sw.js の `VERSION` も変える（そのときは FILES の中身の sha256 の先頭 10 文字にした。今は `53ecefd373`）。
+  ファイルを変えたら、端末に保存済みの古い版が入れ替わるよう sw.js の `VERSION` も変える（そのときは FILES の中身の sha256 の先頭 10 文字にした。今は `c2bbd50697`）。
   元の名前は「村上式図面計測ツール」（短い名前は「図面計測」）。スマホ幅ではツールの見出しが「Sunp（図面計…」のように途中で切れる（ツール側の作り。前の名前も切れていた）。
-- `shikichizu/` は依頼者から受け取った zip の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18 に shikichizu_1.zip、同じ日に shikichizu_3.zip、2026-12-23 に shikichizu_5.zip へ差し替え）。
+- `shikichizu/` は依頼者から受け取った zip の中の shikichizu フォルダを、そのまま置いたもの（2026-12-18 に shikichizu_1.zip、同じ日に shikichizu_3.zip、2026-12-23 に shikichizu_5.zip、2026-12-25 に shikichizu_9.zip へ差し替え）。
   zip は `~/Downloads/` か元写真フォルダにある。更新するときは keisoku/ と同じく丸ごと置き換える（zip の `img/` のロゴが変わっていなければ images/ はそのまま）。
   **中身は変えない**（依頼者の指示）。keisoku/ と同じく、共通 HTML・`?v=`・sitemap.xml・llms.txt の対象にしない（noindex は付いていない）。
   例外が 1 つある（依頼者の指示）。**新しい zip で丸ごと置き換えたら、zip の名前を確かめ、違えば付け直す**（付け直したことを依頼者に伝える）。
   - ツールの中の名前を「Sokz（敷地図面作成アプリ）」「Svol（ボリューム判定アプリ）」にした（2026-12-22）。
-    `<title>`・先頭の注記（`<!-- … sgyk.jp設置版 5 -->`）・見出し `<h1>` の 3 か所を Sokz（敷地図面作成アプリ）に、
+    `<title>`・先頭の注記（`<!-- … sgyk.jp設置版 9 -->`）・見出し `<h1>` の 3 か所を Sokz（敷地図面作成アプリ）に、
     claude.ai の中で埋め込んだときの見出し（`#dEmb` の `<b>`）と `#vEmb` の `title` の 2 か所を Svol（ボリューム判定アプリ）に書き換えた。
-    shikichizu_3.zip・shikichizu_5.zip の名前は「敦則式敷地図作成」「治式敷地ボリューム判定」（2026-12-18〜22 は「村上式敷地図作成」に戻していた）。
+    shikichizu_3.zip・shikichizu_5.zip・shikichizu_9.zip の名前は「敦則式敷地図作成」「治式敷地ボリューム判定」（2026-12-18〜22 は「村上式敷地図作成」に戻していた）。
   2026-12-18〜22 は「ボリューム判定へ」ボタンにも `hidden` を付けて隠していたが、依頼者の指示で 2026-12-22 に外した（今は zip のまま出ている）。
-  1 ファイルの index.html と、画像の数字を読む `ocr/`（Tesseract の core.js・worker.js・eng.txt）でできている。`ocr/` が欠けると読み取りが動かない。
+  1 ファイルの index.html と、画像の数字と住所を読む `ocr/`（Tesseract の core.js・worker.js・eng.txt・jpn.txt。jpn.txt は住所用で設置版 9 から）でできている。`ocr/` が欠けると読み取りが動かない。
   PDF を読むときだけ pdf.js を cdnjs.cloudflare.com から読み込む（図面そのものは外に送らない）。
+  「地図で場所を見る」（設置版 9 から）は、押したときだけ地理院地図か Google マップを新しいタブで開くリンク（場所か住所がその地図のサイトに渡る）。
   claude.ai の中で動かしたときだけ出るボタン（「Claudeで読み取る」など）は、sgyk.jp では出ない。保存は普通のダウンロード（DXF は zip に入る）。
   zip の `img/` にあった TOOLS 欄のロゴ 3 枚は `images/` に置き、金色 #a08a5a をサイトの `--accent`（#b3955a）に替えた（依頼者の指示）。
 - `sunp/` は依頼者から受け取った sunp_v1.zip（元写真フォルダにある）を展開して、そのまま置いたもの（2026-12-24）。

@@ -147,7 +147,7 @@ aside .foot{display:none;align-items:center;justify-content:space-between;margin
 .pop .big{display:block;margin:6px 16px;width:calc(100% - 32px)}
 .pop .f{display:block;width:100%;text-align:left;padding:8px 16px;overflow-wrap:anywhere;border-radius:0}
 #phelp{inset:0;margin:auto;right:0;top:0;width:min(560px,calc(100vw - 24px));height:max-content;max-height:calc(100% - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding-bottom:18px;box-shadow:0 0 0 2000px #0006;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#phelp .ph h2{padding:0;margin:0}#phelp .ph{padding-left:20px;position:sticky;top:0;background:var(--bg);z-index:1}#phelp h3{font-size:15px;margin:18px 20px 6px}#phelp .ph+h3{margin-top:12px}#phelp p{margin:8px 20px;font-size:15px;line-height:1.7;color:inherit}
+.ph h2{padding:0!important;margin:0!important}.ph{padding-left:16px!important}#phelp .ph{padding-left:20px!important;position:sticky;top:0;background:var(--bg);z-index:1}#phelp h3{font-size:15px;margin:18px 20px 6px}#phelp .ph+h3{margin-top:12px}#phelp p{margin:8px 20px;font-size:15px;line-height:1.7;color:inherit}
 #phelp ol,#phelp ul{margin:0 20px;padding-left:1.5em;line-height:1.6}#phelp li{margin:4px 0}#phelp dl{display:grid;grid-template-columns:max-content 1fr;gap:7px 16px;margin:0 20px;line-height:1.55}#phelp dt{font-weight:700}#phelp dd{margin:0}#phelp a{color:inherit;-webkit-user-select:text;user-select:text}.hb{display:none}
 #empty .hlp{display:block;margin:10px auto 0;background:none;color:#15191b;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 @media(min-width:601px) and (max-height:760px){#rail button{min-height:51px}#rail .hlp,#rail .home{min-height:46px}}
@@ -208,7 +208,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v17</p>
+  <p id="ver">v18</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -224,7 +224,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
 </div>
 <div class="pop" id="pclr" role="alertdialog" aria-labelledby="pcm" hidden><p id="pcm"></p><div><button id="pcn">やめる</button><button id="pcy">すべて消す</button></div></div>
 <div class="pop" id="popen" hidden>
-  <h2>図面を開く</h2><p>CADから書き出したDXFかPDFを選びます。図面はこの端末の中だけで読み込みます。</p>
+  <div class="ph"><h2>図面を開く</h2><button id="pcl">閉じる</button></div><p>CADから書き出したDXFかPDFを選びます。図面はこの端末の中だけで読み込みます。</p>
   <button class="big" id="pick">ファイルを選ぶ</button><h2 id="rh">最近の図面</h2><div id="recent"></div>
 </div>
 <div class="pop" id="pwh" role="dialog" aria-label="壁面積" hidden><div class="ph"><h2 id="wt"></h2><button id="whx">閉じる</button></div>
@@ -239,10 +239,10 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <img id="poi" alt="できあがったPDFの見本" hidden><p id="pot" aria-live="polite"></p><p id="pon" hidden></p><button class="big" id="pos" disabled>PDFを保存</button></div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=42a9a8ce94"></script>
-<script src="pdfx.js?v=42a9a8ce94"></script>
-<script src="pdfout.js?v=42a9a8ce94"></script>
-<script src="walls.js?v=42a9a8ce94"></script>
-<script src="clip.js?v=42a9a8ce94"></script>
-<script src="app.js?v=42a9a8ce94"></script>
+<script src="dxf.js?v=54f74a4e0f"></script>
+<script src="pdfx.js?v=54f74a4e0f"></script>
+<script src="pdfout.js?v=54f74a4e0f"></script>
+<script src="walls.js?v=54f74a4e0f"></script>
+<script src="clip.js?v=54f74a4e0f"></script>
+<script src="app.js?v=54f74a4e0f"></script>
 </body></html>
