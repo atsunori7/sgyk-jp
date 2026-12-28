@@ -34,8 +34,8 @@ images/        ロゴ（logo.png / logo-name.png）、サイトのアイコン�
                TOOLS 欄のロゴ（tool-keisoku / tool-shikichizu / tool-volume.svg）
 images/works/  物件の写真（<slug>-1.jpg 〜 <slug>-5.jpg）
 images/custom/ CUSTOM WORKS の写真（施設名の slug.jpg。1施設に複数枚なら slug-1.jpg, slug-2.jpg）
-keisoku/       Sunp「村上式図面計測アプリ」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
-shikichizu/    Sokz「村上式敷地図面作成アプリ」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
+keisoku/       Sunp「図面計測アプリ」（https://www.sgyk.jp/keisoku/）。サイトとは別の道具
+shikichizu/    Sokz「敷地図面作成アプリ」（https://www.sgyk.jp/shikichizu/）。サイトとは別の道具（ocr/ も一緒に置く）
 sunp/          iPhone・iPad アプリ「Sunp」のサポートページとプライバシーポリシー（https://www.sgyk.jp/sunp/）。サイトとは別のもの
 ```
 
@@ -73,18 +73,18 @@ sunp/          iPhone・iPad アプリ「Sunp」のサポートページとプ�
   パスは `/sunp/…` 始まり。連絡先がサイトの info@sgyk.jp と違うのは元の zip のまま。更新するときは新しい zip の中身で丸ごと置き換える。
   ブラウザで使う `keisoku/`（同じ Sunp の名前）とは別のフォルダ。混ぜない。
 - トップの CUSTOM WORKS の後ろに TOOLS 欄（`<section id="tools">`、style.css の 8c）がある（依頼者の指示、2026-12-17。2026-12-18 に 3 行に）。
-  アプリの名前は依頼者が 2026-12-22 に決めた（英字の名前と読み・日本語の名前）。上から
-  - **Sunp**（サンプ）村上式図面計測アプリ … `keisoku/`（同じタブ）
-  - **Sokz**（ソクズ）村上式敷地図面作成アプリ … `shikichizu/`
-  - **Svol**（スボル）治式ボリューム判定アプリ … https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm （依頼者の claude.ai の公開ページ。iframe で埋め込まない）
+  アプリの名前は依頼者が 2026-12-22 に決めた（英字の名前と読み・日本語の名前）。2026-12-29 に依頼者の指示で「村上式」「治式」を外した。上から
+  - **Sunp**（サンプ）図面計測アプリ … `keisoku/`（同じタブ）
+  - **Sokz**（ソクズ）敷地図面作成アプリ … `shikichizu/`
+  - **Svol**（スボル）ボリューム判定アプリ … https://claude.ai/artifact/3CiGMEMpQ3CBjvERmHzkMm （依頼者の claude.ai の公開ページ。iframe で埋め込まない）
   2・3 行目は新しいタブ（`target="_blank" rel="noopener"`）。読み（カタカナ）はサイトには出していない。
-  ツールの中の画面では「Sunp（図面計測アプリ）」のように、英字の名前に「村上式」「治式」を除いた日本語の名前を（）で付けている（依頼者の指示、2026-12-22）。
+  ツールの中の画面では「Sunp（図面計測アプリ）」のように、英字の名前に日本語の名前を（）で付けている（依頼者の指示、2026-12-22）。
   英字の名前はロゴの下に文字で入れている（`.tool-mark` の中に `.tool-icon` と `<span class="tool-en" lang="en">`。Roboto 800、12px、スマホ 11px）。
   名前の移り変わり: 2026-12-18 に 2・3 行目を「村上式」→「敦則式」「治式」に、同じ日に 2 行目を「村上式」に戻した。
   3 行目は 2026-12-18〜22 に一旦隠していた（HTML の注釈で囲んでいた）。2026-12-22 に依頼者の指示で戻した。
   並びは CUSTOM WORKS と同じ（いちばん上は濃い線、行の間は細い線 `--line`）。左の欄 328px に ロゴ 48px（スマホ 40px）＋ 間 20px ＋ 名前、右に説明と OPEN。
   名前は 1 行（`white-space: nowrap`）。名前の幅は 260px（20px の字で 12 字ほど）。
-  今いちばん長いのは「村上式敷地図面作成アプリ」と「治式ボリューム判定アプリ」（12 字、20px の字で約 254px。余りは 6px ほど）。
+  今いちばん長いのは「ボリューム判定アプリ」（10 字）。
   **名前を 13 字以上にするなら、左の欄の幅を広げる**。スマホの字の大きさ（`clamp(15px, 4.8vw, 18px)`）は、12 字なら幅 320px でも収まる。
   ロゴは飾りなので `alt=""`。道具が増えたら `<a class="tool reveal">` を 1 つ複製する。works.html には TOOLS を置いていない。
 
