@@ -103,7 +103,7 @@ header button{display:flex;align-items:center;gap:6px;padding:0 10px;flex:none}
 <main id="stage">
   <canvas id="base"></canvas><canvas id="over" aria-label="図面。タップした点を計測します"></canvas>
   <div id="tl"><div id="read" aria-live="polite"><b id="rv"></b><span id="rs">図面を読み込んでいます</span></div><div id="ur" hidden><button id="undo" aria-label="元に戻す"><svg class="i" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button id="redo" aria-label="やり直す"><svg class="i" viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button></div></div>
-  <div id="act" hidden><button id="cancel">やめる</button><button id="back">1点戻す</button><button id="done">完了</button></div>
+  <div id="act" hidden><button id="cancel">やめる</button><button id="back">1点戻す</button><button id="rbtn" aria-pressed="false" hidden>R曲線</button><button id="done">完了</button></div>
   <div id="ebar" hidden><b id="en"></b><button id="e1">点を直す</button><button id="e2">差し引き</button><button id="e3">壁面積</button><button id="ed">この点を消す</button><button id="eh">引いた所を消す</button><button id="ex">終わる</button><button id="ec" aria-label="選択をやめる"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="sbar" hidden><div><b id="sq"></b><span id="se"></span></div><button id="sn">やめる</button><button id="sy">結合する</button></div>
   <div id="lev" hidden><p id="lm"></p><p id="ls"></p><div><button id="lp">2点を選んで水平にする</button><button id="la"></button><button id="lx"></button></div></div>
@@ -161,7 +161,7 @@ header{gap:6px}header button,.ph button{background:var(--btn);border:1px solid v
 #rail{gap:5px}#rail button,#rail .home{background:#2c3439;border:1px solid #4b565c}#rail .hlp,#rail .home{color:#d3dadd}#rail button[aria-pressed=true]{border-color:#fff}@media(hover:hover){#rail button:not([aria-pressed=true]):hover,#rail .home:hover{background:#3a444a}}
 #ur,#zoom,#pages{background:#eceff0}#ur button+button,#zoom button+button{border-color:#b9c1c5}#pages b{background:#fff;align-self:stretch;display:grid;place-items:center;padding:0 10px}
 #ebar button,#sbar button,#wbar button,#cal .cl button{background:#eceff0;border:1px solid #c0c8cb;border-radius:6px}#ebar{gap:5px}#ebar b{margin-right:5px}#ebar button{padding:0 12px}#ebar.md #ex,#wbar [aria-pressed=true]{background:#0b63c9;border:1px solid #0b63c9}#sbar #sy{border-color:#d92b12}
-#act button{background:#3a444a;border:1px solid #5a666c}#act #done{border-color:#d92b12}
+#act button{background:#3a444a;border:1px solid #5a666c}#act button[aria-pressed=true]{background:#0b63c9;border-color:#8cc0ff;font-weight:700}#act #done{border-color:#d92b12}
 .two button,aside .foot .hlp{background:var(--btn)}
 @media(hover:hover){#ur button:hover:not(:disabled),#zoom button:hover,#pages button:hover:not(:disabled),#ebar button:not(#ex):hover,#sbar button:not(#sy):hover{background:#dde2e4}}
 #pclr{inset:0;margin:auto;height:max-content;padding:20px;box-shadow:0 0 0 2000px #0006}#pclr p{margin:0 0 16px;font-size:17px;font-weight:700;color:var(--ink);line-height:1.5}#pclr div{display:flex;gap:10px}#pclr button{flex:1;border:1px solid var(--btnl);background:var(--btn);min-height:48px}#pclr #pcy{background:var(--shu);border-color:var(--shu);color:#fff;font-weight:700}
@@ -192,7 +192,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <ol><li>「開く」から図面を選ぶ</li><li><span class="hl">左</span><span class="hb">下</span>の道具を選び、図面をタップして測る</li><li>2本指で移動・拡大、2本指で軽くタップすると1つ戻る</li></ol>
   <p>縮尺は自動で判定します。<br>初めに、寸法の分かる所を1か所測って確認して下さい。<br>合わない時は「縮尺」で直せます。</p>
   <h3>道具</h3>
-  <dl><dt>距離</dt><dd>2点間の寸法</dd><dt>連続</dt><dd>続けてタップした各区間と合計の長さ</dd><dt>面積</dt><dd>角を順にタップして面積と周長</dd><dt>結合</dt><dd>測った面積を2つ以上選んで結合</dd><dt>吸着</dt><dd>線の端や交点にぴったり合わせる</dd><dt>直交</dt><dd>水平・垂直だけを測る</dd><dt>壁芯</dt><dd>壁の中心線を表示（PDFは縮尺を決めてから）</dd><dt>四捨</dt><dd>（上のバー）縦横比で微妙なズレがある時はコレ、寸法の一桁目を四捨五入</dd><dt>単位</dt><dd>（上のバー）面積を ㎡・坪・畳 に切り替え</dd></dl>
+  <dl><dt>距離</dt><dd>2点間の寸法</dd><dt>連続</dt><dd>続けてタップした各区間と合計の長さ</dd><dt>面積</dt><dd>角を順にタップして面積と周長。壁が曲面（R）の所は「R曲線」を押し、曲線の途中と終わりの2点をタップ</dd><dt>結合</dt><dd>測った面積を2つ以上選んで結合</dd><dt>吸着</dt><dd>線の端や交点にぴったり合わせる</dd><dt>直交</dt><dd>水平・垂直だけを測る</dd><dt>壁芯</dt><dd>壁の中心線を表示（PDFは縮尺を決めてから）</dd><dt>四捨</dt><dd>（上のバー）縦横比で微妙なズレがある時はコレ、寸法の一桁目を四捨五入</dd><dt>単位</dt><dd>（上のバー）面積を ㎡・坪・畳 に切り替え</dd></dl>
   <h3>測った後に</h3>
   <p>測り終わった時か、図面の数字をタップした時に、図面の上の方にボタンが出ます。「一覧」から選んでも出ます。</p>
   <dl><dt>点を直す</dt><dd>丸い点を動かして直す。＋を動かすと点が増える</dd><dt>差し引き</dt><dd>吹き抜けや柱など、囲んだ所を面積から引く</dd><dt>壁面積</dt><dd>天井高を入れて「周長×高さ」を計算。ドアや窓も引ける</dd></dl>
@@ -208,7 +208,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <h2>1畳の広さ</h2><label><input type="radio" name="tj" id="tj0">1.62㎡（不動産広告の基準）</label><label><input type="radio" name="tj" id="tj1">1.55㎡（江戸間）</label><label><input type="radio" name="tj" id="tj2">1.66㎡（中京間）</label><label><input type="radio" name="tj" id="tj3">1.82㎡（京間）</label>
   <h2>四捨五入の単位</h2><label><input type="radio" name="ru" id="ru10">10mm（一桁目を四捨五入）</label><label><input type="radio" name="ru" id="ru5">5mm（2,275 などを残す）</label>
   <h2 id="layh">レイヤ</h2><div id="lays"></div>
-  <p id="ver">v18</p>
+  <p id="ver">v19</p>
 </div>
 <div class="pop" id="pwall" hidden>
   <h2>壁とみなす厚さ</h2><p>平行な線の間隔がこの範囲にあるものを壁とします。仕上げ面から仕上げ面までの厚さです。</p>
@@ -239,10 +239,10 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area
   <img id="poi" alt="できあがったPDFの見本" hidden><p id="pot" aria-live="polite"></p><p id="pon" hidden></p><button class="big" id="pos" disabled>PDFを保存</button></div>
 <div class="pop" id="shot" hidden><div class="ph"><h2>計測図の画像</h2><button id="shx">閉じる</button></div><img id="shi" alt="計測した寸法入りの図面"><p>画像を長押しすると、写真に保存したり送ったりできます。</p><button class="big" id="shs" hidden>ファイルに保存</button></div>
 
-<script src="dxf.js?v=54f74a4e0f"></script>
-<script src="pdfx.js?v=54f74a4e0f"></script>
-<script src="pdfout.js?v=54f74a4e0f"></script>
-<script src="walls.js?v=54f74a4e0f"></script>
-<script src="clip.js?v=54f74a4e0f"></script>
-<script src="app.js?v=54f74a4e0f"></script>
+<script src="dxf.js?v=939b3e8d0f"></script>
+<script src="pdfx.js?v=939b3e8d0f"></script>
+<script src="pdfout.js?v=939b3e8d0f"></script>
+<script src="walls.js?v=939b3e8d0f"></script>
+<script src="clip.js?v=939b3e8d0f"></script>
+<script src="app.js?v=939b3e8d0f"></script>
 </body></html>

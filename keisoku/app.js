@@ -69,7 +69,8 @@ const uc=new Map;function uni(q){const key=q.map(z=>z.id+JSON.stringify([z.p,z.h
   for(const g of R)g.forEach((c,ci)=>{const n=[];c.forEach((a,i)=>{const b=c[(i+1)%c.length],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;n.push(a);if(!L)return;pts.map(w=>{const t=((w[0]-a[0])*dx+(w[1]-a[1])*dy)/L;return[t,w,Math.hypot(w[0]-a[0]-t*dx,w[1]-a[1]-t*dy)]}).filter(z=>z[2]<=e&&z[0]*Math.sqrt(L)>e&&(1-z[0])*Math.sqrt(L)>e).sort((a,b)=>a[0]-b[0]).forEach(z=>n.push(z[1]))});g[ci]=n});
   let U,G=R.map(g=>[g]);try{G=R.map(g=>g.length>1?polygonClipping.difference([g[0]],...g.slice(1).map(h=>[h])):[[g[0]]]);U=polygonClipping.union(...G)}catch(x){console.error(x);G=R.map(g=>[g]);U=R}
   const one=g=>area(g[0])-g.slice(1).reduce((s,h)=>s+area(h),0),A=U.reduce((s,g)=>s+one(g),0)/1e6,T=G.reduce((s,M)=>s+M.reduce((s,g)=>s+one(g),0),0)/1e6,P=U.reduce((s,g)=>s+g.reduce((s,c)=>s+len(c,1),0),0)/1e3,Po=U.reduce((s,g)=>s+len(g[0],1),0)/1e3;
-  const P2=U.map(g=>g.map(c=>{const z=c.slice();if(z.length>1&&z[0][0]===z.at(-1)[0]&&z[0][1]===z.at(-1)[1])z.pop();return z.filter((b,i)=>{const a=z[(i+z.length-1)%z.length],c=z[(i+1)%z.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);return!L||Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/L>.5}).map(v=>[v[0]/k+o[0],v[1]/k+o[1]])})).filter(g=>g[0].length>2).sort((a,b)=>area(b[0])-area(a[0]));
+  const th=q.some(z=>[z.p,...(z.h||[])].some(r=>r.some(p=>p[2])))?.001:.5; // 円弧の細かい点は間引かない
+  const P2=U.map(g=>g.map(c=>{const z=c.slice();if(z.length>1&&z[0][0]===z.at(-1)[0]&&z[0][1]===z.at(-1)[1])z.pop();return z.filter((b,i)=>{const a=z[(i+z.length-1)%z.length],c=z[(i+1)%z.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);return!L||Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/L>th}).map(v=>[v[0]/k+o[0],v[1]/k+o[1]])})).filter(g=>g[0].length>2).sort((a,b)=>area(b[0])-area(a[0]));
   const v={P:P2,over:T-A>.01?Math.round((T-A)*100)/100:0,per:Math.round(P*100)/100,po:Math.round(Po*100)/100,a:A*1e6/k/k,l:P*1e3/k,lo:Po*1e3/k};uc.set(key,v);return v}
 // 壁面積：表示している周長 × 天井高 − 開口部。m.w={h:天井高mm, o:[[幅,高さ,数]], x:引いた所の周囲を入れない}
 const r2=v=>Math.round(v*100+1e-6)/100;function wallOf(w,per,po){const L=w.x?po:per,g=r2(L*w.h/1e3),o=r2(w.o.reduce((s,q)=>s+q[0]*q[1]*q[2],0)/1e6);return{L,g,o,A:Math.max(0,r2(g-o)),bad:o>g}}
@@ -83,13 +84,28 @@ function val(m){const p=m.p;
   if(rn()&&m.k==='chain'&&p.length<40){const q=p.slice(1).map((c,i)=>Math.hypot(c[0]-p[i][0],c[1]-p[i][1]));if(q.every(v=>v*u()>=50))t=q.reduce((s,v)=>s+rl(v),0)} // 合計は、丸めた各区間の和にそろえる
   return{n:fm(t),u:'mm',s:(rn()?`実測 ${raw(l)}　`:'')+(m.k==='chain'?`${p.length-1}区間の合計`:`横 ${mm(Math.abs(b[0]-a[0]))}　縦 ${mm(Math.abs(b[1]-a[1]))}`),l,t}}
 const KN={dist:'距離',chain:'連続',area:'面積',sum:'結合'};
+/* ---- R（円弧）。点の3番目が 1＝円弧の途中の点、2＝指定した円弧上の点（直すときに動かせる） ---- */
+let ra=null; // R指定中 {m:途中の点|null}
+function arcPts(a,m,b,n1,n2){const bx=m[0]-a[0],by=m[1]-a[1],cx=b[0]-a[0],cy=b[1]-a[1],D=2*(bx*cy-by*cx),L=cx*cx+cy*cy||bx*bx+by*by,out=[];let at,d1,d2;
+  if(Math.abs(D)<L*2e-4){d1=d2=0;at=(t,h)=>{const p=h?m:a,q=h?b:m;return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}}
+  else{const B=bx*bx+by*by,C=cx*cx+cy*cy,ux=(cy*B-by*C)/D,uy=(bx*C-cx*B)/D,r=Math.hypot(ux,uy),ox=a[0]+ux,oy=a[1]+uy,s=D>0?1:-1,T=p=>Math.atan2(p[1]-oy,p[0]-ox),w=v=>(v*s%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ta=T(a),tm=T(m);
+    d1=w(tm-ta);d2=w(T(b)-tm);at=(t,h)=>{const g=(h?tm+s*d2*t:ta+s*d1*t);return[ox+r*Math.cos(g),oy+r*Math.sin(g)]}}
+  const N=d=>Math.min(360,Math.max(2,Math.ceil(d/(Math.PI/180))));n1=n1||N(d1);n2=n2||N(d2);
+  for(let i=1;i<n1;i++)out.push([...at(i/n1,0),1]);out.push([m[0],m[1],2]);for(let i=1;i<n2;i++)out.push([...at(i/n2,1),1]);return out}
+// 端や途中の点を動かしたあと、円弧を引き直す
+function reArc(R){const n=R.length,J=i=>(i%n+n)%n;R.forEach((q,i)=>{if(q[2]!==2)return;let s=i,e=i;while(R[J(s-1)][2]===1)s--;while(R[J(e+1)][2]===1)e++;arcPts(R[J(s-1)],q,R[J(e+1)],i-s+1,e-i+1).forEach((p,k)=>R[J(s+k)]=p)})}
+function rTap(pt){const q=[pt.x,pt.y],A=cur.at(-1),near=a=>Math.hypot(sx(q[0])-sx(a[0]),sy(q[1])-sy(a[1]))<3;
+  if(!ra.m){if(near(A))return;push();ra={m:q}}
+  else{if(near(A)||near(ra.m))return;push();const close=pt.close||cur.length>1&&near(cur[0]);cur=[...cur,...arcPts(A,ra.m,close?cur[0]:q)];ra=null;if(close)tool==='hole'?cut(cur):add('area',cur);else cur.push(q)}
+  ui();save()}
 let wl=null,wp=null; // 壁芯 {on,L:[{a,b,t}],t0,t1,ed}
-const snapS=()=>JSON.stringify({ms,cur,tool,wl,sel});
+const snapS=()=>JSON.stringify({ms,cur,tool,wl,sel,ra});
 function push(){hist.push(snapS());if(hist.length>80)hist.shift();fut=[];}
-function rest(s){palI=-1;hp=drag=null;const o=JSON.parse(s),was=ms[sel];ms=o.ms;cur=o.cur;wl=o.wl||null;ask=null;if(cur.length&&o.tool)tool=o.tool;hov=null;if(tool!=='edit'&&tool!=='hole')sel=-1;else if(o.tool===tool)sel=o.sel;else if(!was||ms[sel]?.n!==was.n)sel=-1;ui();save()}
+function rest(s){palI=-1;hp=drag=null;const o=JSON.parse(s),was=ms[sel];ms=o.ms;cur=o.cur;wl=o.wl||null;ra=o.ra||null;ask=null;if(cur.length&&o.tool)tool=o.tool;hov=null;if(tool!=='edit'&&tool!=='hole')sel=-1;else if(o.tool===tool)sel=o.sel;else if(!was||ms[sel]?.n!==was.n)sel=-1;ui();save()}
 function add(k,p,h){const n=ms.filter(m=>m.k===k).length+1;let nm=KN[k]+n,i=n;while(ms.some(m=>m.n===nm))nm=KN[k]+(++i);ms.push({k,p,h,n:nm});cur=[];sel=ms.length-1}
 function place(pt){if(tool==='lev'){const q=[pt.x,pt.y];if(!cur.length)cur=[q];else if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k>=20){const a=cur[0];cur=[];levelBy(a,q);return}ui();return}
   if(tool==='cal'){const q=ortho()&&cur.length?orth(cur[0],pt):[pt.x,pt.y];if(!cur.length){cal={p:null};cur=[q]}else if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k>=3){cal={p:[cur[0],q]};cur=[]}ui();if(cal.p)$('cv').focus({preventScroll:true});return}
+  if(ra&&ar()&&cur.length)return rTap(pt);
   push();const q=ortho()&&cur.length&&!pt.close?orth(cur.at(-1),pt):[pt.x,pt.y];
   if(tool==='dist'){if(cur.length){if(Math.hypot(q[0]-cur[0][0],q[1]-cur[0][1])*V.k<1){hist.pop();return}add('dist',[cur[0],q])}else cur=[q]}
   else if(ar()&&cur.length>2&&Math.hypot(sx(q[0])-sx(cur[0][0]),sy(q[1])-sy(cur[0][1]))<3)tool==='hole'?cut(cur):add('area',cur);
@@ -106,7 +122,7 @@ function build(){const n=D.L.reduce((s,l)=>s+l.p.length/2,0);const a=new Float64
 function near(X,Y,r){const o=[],a=S.a;for(let i=0;i<S.n;i++){const j=i*4,x1=a[j],y1=a[j+1],x2=a[j+2],y2=a[j+3];if((x1<x2?x1:x2)>X+r||(x1>x2?x1:x2)<X-r||(y1<y2?y1:y2)>Y+r||(y1>y2?y1:y2)<Y-r)continue;const l=D.L[S.w[i]];if(!vis(l))continue;
     const dx=x2-x1,dy=y2-y1,q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((X-x1)*dx+(Y-y1)*dy)/q)):0,fx=x1+t*dx,fy=y1+t*dy,d=Math.hypot(X-fx,Y-fy);if(d<=r&&(!l.clip||PDFX.inClip(l.clip,fx,fy,r)))o.push({i,d,fx,fy,x1,y1,x2,y2,g:l.d,li:S.w[i]})}return o}
 function snap(px,py,R0=22){const X=wx(px),Y=wy(py),free={x:X,y:Y,k:''};
-  if(cur.length>2&&ar()&&Math.hypot(sx(cur[0][0])-px,sy(cur[0][1])-py)<R0)return{x:cur[0][0],y:cur[0][1],k:'始点で閉じる',close:1};
+  if(cur.length>(ra?1:2)&&ar()&&Math.hypot(sx(cur[0][0])-px,sy(cur[0][1])-py)<R0)return{x:cur[0][0],y:cur[0][1],k:'始点で閉じる',close:1};
   if(!opt.snap||!D)return free;const r=R0/V.k;let N=near(X,Y,r);const G=N.filter(s=>!s.g);const lst=G.length?G:N;let b=null;
   const c=(x,y,k,pen,li)=>{const d=Math.hypot(x-X,y-Y);if(d<=r&&(!b||d+pen*r<b.s)&&(li==null||!D.L[li].clip||PDFX.inClip(D.L[li].clip,x,y,.05)))b={x,y,k,s:d+pen*r}};
   for(const s of lst){const f=S.f[s.i];if(f&1)c(s.x1,s.y1,'端点',0,s.li);if(f&2)c(s.x2,s.y2,'端点',0,s.li);if(f&4)c((s.x1+s.x2)/2,(s.y1+s.y2)/2,'中点',.4,s.li);
@@ -140,7 +156,7 @@ function mark(x,m,on,live){const P=m.p.map(p=>[sx(p[0]),sy(p[1])]);if(!P.length)
   const path=q=>{x.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)x.lineTo(q[i][0],q[i][1])};
   x.beginPath();path(P);if(m.k==='area'){x.closePath();x.globalAlpha=pc?(on?.45:.32):on?.2:.11;x.fill('evenodd');x.globalAlpha=1}x.fillStyle=col;
   x.lineWidth=on?3:2;x.stroke();
-  if(P.length<60)for(const p of P){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
+  const C=P.filter((p,i)=>!m.p[i][2]);if(C.length<60)for(const p of C){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
   if(on&&!live&&tool==='edit')return; // 直している間は点を隠さないよう、値は左上だけに出す
   if(m.k==='area'){if(P.length<3)return;const[cx,cy]=inside(P);tag(x,areaTag(v,m1(v.l),live?'':m.n,P,live||on),cx,cy,1,0,col)}
   else{if(P.length<2)return;if(m.k==='chain'&&P.length>2&&P.length<40)for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);const t=mm(Math.hypot(m.p[i][0]-m.p[i-1][0],m.p[i][1]-m.p[i-1][1]));if(d>t.length*8+14)seg(x,t,P[i-1],P[i],0,col)}
@@ -148,7 +164,7 @@ function mark(x,m,on,live){const P=m.p.map(p=>[sx(p[0]),sy(p[1])]);if(!P.length)
 function seg(x,t,a,b,big,col){let r=Math.atan2(b[1]-a[1],b[0]-a[0]);if(r>Math.PI/2+.01)r-=Math.PI;if(r<=-Math.PI/2+.01&&r<-Math.PI/2-.01)r+=Math.PI;if(Math.abs(r-Math.PI/2)<.02)r=-Math.PI/2;const d=Math.hypot(b[0]-a[0],b[1]-a[1]),o=d<t.length*9+24?20:0;tag(x,t,(a[0]+b[0])/2+Math.sin(r)*o,(a[1]+b[1])/2-Math.cos(r)*o,big,r,col)}
 // 一部を引いた面積。引いた後の形を塗る
 function markCut(x,m,v,on){const[fl,col]=PAL[m.c]||PAL[0],G=v.U.map(g=>g.map(c=>c.map(p=>[sx(p[0]),sy(p[1])])));x.beginPath();for(const g of G)for(const c of g){c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
-  x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();for(const g of G)for(const c of g)if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
+  x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();const R=[m.p,...(m.h||[])];for(const c of R.some(r=>r.some(p=>p[2]))?R.map(r=>r.filter(p=>!p[2]).map(p=>[sx(p[0]),sy(p[1])])):G.flat())if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
   if(G.length&&!(on&&tool==='edit')){const[cx,cy]=spot(G[0]);tag(x,areaTag(v,m1(v.l),m.n,G[0][0],on),cx,cy,1,0,col)}}
 // 文字を置く所。まん中が引いた所にかかるときは、いちばん広く空いた所を探す
 function spot(g){const c=inside(g[0]),H=g.slice(1);if(!H.length)return c;const gap=(x,y)=>{if(!inP(g[0],x,y)||H.some(h=>inP(h,x,y)))return-1;let b=1/0;for(const r of g)for(let i=0;i<r.length;i++){const a=r[i],q=r[(i+1)%r.length],dx=q[0]-a[0],dy=(q[1]-a[1])*2.2,X=x-a[0],Y=(y-a[1])*2.2,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,(X*dx+Y*dy)/L)):0;b=Math.min(b,Math.hypot(X-t*dx,Y-t*dy))}return b};
@@ -157,11 +173,11 @@ function spot(g){const c=inside(g[0]),H=g.slice(1);if(!H.length)return c;const g
 function areaTag(v,per,n,P,all){const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y),t=`周長 ${per} m`,o=[`${v.n} ${v.u}`];if(all||(w>=t.length*6.6+6&&h>=44)){o.push(t);const q=v.w?`壁 ${f2(v.w.A)} ㎡`:'',b=q&&(all||(w>=q.length*8+10&&h>=62));if(b)o.push(q);if(n&&w>=n.length*13+30&&h>=(q?82:64)&&(!q||b))o.push(n)}return o.join('\n')}
 function inside(P){let A=0,X=0,Y=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=a[0]*b[1]-b[0]*a[1];A+=c;X+=(a[0]+b[0])*c;Y+=(a[1]+b[1])*c}if(Math.abs(A)<1e-6)return P[0];X/=3*A;Y/=3*A;if(inP(P,X,Y))return[X,Y];
   const xs=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]>Y)!==(b[1]>Y))xs.push((b[0]-a[0])*(Y-a[1])/(b[1]-a[1])+a[0])}xs.sort((a,b)=>a-b);let w=0,r=[X,Y];for(let i=0;i+1<xs.length;i+=2)if(xs[i+1]-xs[i]>w){w=xs[i+1]-xs[i];r=[(xs[i]+xs[i+1])/2,Y]}return r}
-function live(){if(!hov||!cur.length)return cur;return[...cur,ortho()&&!hov.s.close?orth(cur.at(-1),hov.s):[hov.s.x,hov.s.y]]}
+function live(){if(!hov||!cur.length)return cur;if(ra&&ar()){const h=[hov.s.x,hov.s.y];return ra.m?[...cur,...arcPts(cur.at(-1),ra.m,h),h]:[...cur,h]}return[...cur,ortho()&&!hov.s.close?orth(cur.at(-1),hov.s):[hov.s.x,hov.s.y]]}
 function axes(x){if(!wl?.on)return;x.save();x.beginPath();for(const l of wl.L){x.moveTo(sx(l.a[0]),sy(l.a[1]));x.lineTo(sx(l.b[0]),sy(l.b[1]))}x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=5;x.stroke();x.strokeStyle='#0b63c9';x.lineWidth=2;x.setLineDash([16,4,3,4]);x.stroke();x.restore()}
 // 結合した面積は、つないだ外形を1色で塗り、いちばん大きい部分に合計を書く
 function markJoin(x,m,on){const v=val(m),[fl,col]=PAL[m.c],G=v.U.map(g=>g.map(c=>c.map(p=>[sx(p[0]),sy(p[1])])));x.lineJoin='round';x.beginPath();for(const g of G)for(const c of g){c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
-  x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();for(const g of G)for(const c of g)if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
+  x.fillStyle=fl;x.globalAlpha=on?.45:.32;x.fill('evenodd');x.globalAlpha=1;x.strokeStyle=x.fillStyle=col;x.lineWidth=on?3:2;x.stroke();const R=mem(m).flatMap(z=>[z.p,...(z.h||[])]);for(const c of R.some(r=>r.some(p=>p[2]))?R.map(r=>r.filter(p=>!p[2]).map(p=>[sx(p[0]),sy(p[1])])):G.flat())if(c.length<60)for(const p of c){x.beginPath();x.arc(p[0],p[1],on?4:3,0,7);x.fill()}
   G.forEach((g,i)=>{const[cx,cy]=spot(g),X=g[0].map(p=>p[0]),w=Math.max(...X)-Math.min(...X);if(!i)tag(x,areaTag(v,f2(v.P),m.n,g[0],on),cx,cy,1,0,col);else if(w>m.n.length*13+20)tag(x,m.n+'に含む',cx,cy,0,0,col)})}
 function calMark(x){if(!cal?.p)return;const[a,b]=cal.p.map(p=>[sx(p[0]),sy(p[1])]),n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=(b[1]-a[1])/n*9,v=(b[0]-a[0])/n*9;x.lineWidth=3;x.strokeStyle='#0b63c9';x.beginPath();x.moveTo(...a);x.lineTo(...b);for(const p of[a,b]){x.moveTo(p[0]-u,p[1]+v);x.lineTo(p[0]+u,p[1]-v)}x.stroke();tag(x,'ここの寸法は？',(a[0]+b[0])/2,(a[1]+b[1])/2-18,1,0,'#0b63c9')}
 function marks(x){axes(x);calMark(x);if(opt.m){const a=ask&&ms.find(z=>z.id===ask.id),ag=a&&!ask.rm&&grp(a),on=(m,i)=>i===sel||m===ag||m===a;
@@ -171,12 +187,13 @@ function marks(x){axes(x);calMark(x);if(opt.m){const a=ask&&ms.find(z=>z.id===as
   else if(p.length)mark(x,{k:ar()&&p.length>2?'area':p.length>2?'chain':'dist',p,c:tool==='area'?nextC():null},1,1)
   // 面積の始点は青い大きめの点。ここをタップすると閉じる
   if(tool==='edit')grips(x);
+  if(ar()&&ra?.m){x.beginPath();x.arc(sx(ra.m[0]),sy(ra.m[1]),5,0,7);x.fillStyle='#0b63c9';x.fill()}
   if(ar()&&cur.length){const X=sx(cur[0][0]),Y=sy(cur[0][1]);x.beginPath();x.arc(X,Y,9,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(X,Y,6.5,0,7);x.fillStyle='#0b63c9';x.fill()}}
 function glyph(x,s,X,Y){x.lineWidth=2.5;x.strokeStyle='#0b63c9';x.beginPath();const r=8;
   if(s.k==='端点'||s.k==='芯の端'||s.close)x.rect(X-r,Y-r,2*r,2*r);else if(s.k==='中点'){x.moveTo(X,Y-r);x.lineTo(X+r,Y+r*.8);x.lineTo(X-r,Y+r*.8);x.closePath()}else if(s.k==='交点'||s.k==='芯の交点'){x.moveTo(X-r,Y-r);x.lineTo(X+r,Y+r);x.moveTo(X+r,Y-r);x.lineTo(X-r,Y+r)}else if(s.k==='中心')x.arc(X,Y,r,0,7);else if(s.k==='垂線'||s.k==='芯へ垂線'){x.moveTo(X-r,Y-r);x.lineTo(X-r,Y+r);x.lineTo(X+r,Y+r);x.moveTo(X-r,Y);x.lineTo(X,Y);x.lineTo(X,Y+r)}else{x.moveTo(X-12,Y);x.lineTo(X+12,Y);x.moveTo(X,Y-12);x.lineTo(X,Y+12)}x.stroke()}
 function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;hits=[];marks(xo);const H1=hits;hits=null;
   if(hov&&(!pick()||drag)){const s=hov.s,X=sx(s.x),Y=sy(s.y);
-    if(ortho()&&cur.length&&!s.close){const q=orth(cur.at(-1),s);xo.setLineDash([4,4]);xo.lineWidth=1.5;xo.strokeStyle='#0b63c9';xo.beginPath();xo.moveTo(X,Y);xo.lineTo(sx(q[0]),sy(q[1]));xo.stroke();xo.setLineDash([])}
+    if(ortho()&&cur.length&&!s.close&&!ra){const q=orth(cur.at(-1),s);xo.setLineDash([4,4]);xo.lineWidth=1.5;xo.strokeStyle='#0b63c9';xo.beginPath();xo.moveTo(X,Y);xo.lineTo(sx(q[0]),sy(q[1]));xo.stroke();xo.setLineDash([])}
     glyph(xo,s,X,Y);if(hov.touch)loupe(X,Y,s)}
   hits=H1;
   read()}
@@ -187,10 +204,11 @@ const HINT={edit:['直したい計測をタップ'],hole:['引く所の角を順
 function read(){const p=tool==='lev'?[]:live();let n='',un='',s='';if(tool==='lev'){$('rv').hidden=true;$('rs').textContent=HINT.lev[cur.length?1:0];return}
   if(p.length>1&&cur.length){const v=val({k:ar()&&p.length>2?'area':tool==='dist'?'dist':'chain',p});n=v.n;un=v.u;s=v.s}
   else if(cur.length)s=HINT[tool][1];else if(ms[sel]){const v=val(ms[sel]);n=v.n;un=v.u;s=ms[sel].n+'　'+v.s}else s=HINT[tool][0];
+  if(ra&&ar()&&cur.length)s=ra.m?'R：曲線の終わりの点をタップ':'R：曲線の途中の点をタップ';
   if(D?.pdf&&!doc.factor&&n)s='縮尺が未設定です。紙の上の寸法を表示しています';$('rv').textContent=n;if(n){const e=document.createElement('small');e.textContent=un;$('rv').append(e)}$('rv').hidden=!n;$('rs').textContent=s;seat()}
 
 /* ---- 画面部品 ---- */
-function ui(){tint();if(tool==='hole'&&!/area|sum/.test(ms[sel]?.k)){tool='area';cur=[]}if(tool!=='edit')hp=null;editBar();document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('tsnap').setAttribute('aria-pressed',opt.snap);$('tortho').setAttribute('aria-pressed',ortho());$('tround').setAttribute('aria-pressed',!!opt.round);$('twall').setAttribute('aria-pressed',!!wl?.on);$('uu').textContent=AU().u;$('tunit').setAttribute('aria-label',`面積の単位。今は${AU().u}`);$('wbar').hidden=!wl?.on||!$('ebar').hidden||!!cur.length||tool==='sum'||tool==='cal'||tool==='edit'||tool==='hole'||!!lev;calBar();levBar();sumBar();$('wn').textContent=wl?`壁芯 ${wl.L.length}本`:'';$('wed').setAttribute('aria-pressed',tool==='wall');if(!wl?.on)$('pwall').hidden=true;
+function ui(){if(!cur.length||!ar())ra=null;$('rbtn').hidden=!ar();$('rbtn').setAttribute('aria-pressed',!!ra);tint();if(tool==='hole'&&!/area|sum/.test(ms[sel]?.k)){tool='area';cur=[]}if(tool!=='edit')hp=null;editBar();document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));$('tsnap').setAttribute('aria-pressed',opt.snap);$('tortho').setAttribute('aria-pressed',ortho());$('tround').setAttribute('aria-pressed',!!opt.round);$('twall').setAttribute('aria-pressed',!!wl?.on);$('uu').textContent=AU().u;$('tunit').setAttribute('aria-label',`面積の単位。今は${AU().u}`);$('wbar').hidden=!wl?.on||!$('ebar').hidden||!!cur.length||tool==='sum'||tool==='cal'||tool==='edit'||tool==='hole'||!!lev;calBar();levBar();sumBar();$('wn').textContent=wl?`壁芯 ${wl.L.length}本`:'';$('wed').setAttribute('aria-pressed',tool==='wall');if(!wl?.on)$('pwall').hidden=true;
   $('ur').hidden=!D;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('cnt').textContent=ms.length;$('act').hidden=!cur.length||tool==='cal'||tool==='lev';$('done').hidden=tool==='dist';$('back').hidden=tool==='dist';$('done').disabled=cur.length<(ar()?3:2);$('clear').disabled=$('copy').disabled=!ms.length;
   $('none').hidden=!!ms.length;const ord=[];ms.forEach((m,i)=>{if(m.k==='area'&&grp(m))return;ord.push(i);if(m.k==='sum')mem(m).forEach(z=>{const j=ms.indexOf(z);if(!ord.includes(j))ord.push(j)})});
   $('rows').replaceChildren(...ord.map(i=>{const m=ms[i],sub=m.k==='area'&&!!grp(m),v=val(m),li=document.createElement('li'),a=document.createElement('input'),d=document.createElement('button'),b=document.createElement('button'),n=document.createElement('b'),un=document.createElement('small'),s=document.createElement('span');
@@ -262,18 +280,18 @@ function sumBar(){const c=ms[sel],on=tool==='sum'&&c&&(c.k==='sum'||c.k==='area'
 function ar(){return tool==='area'||tool==='hole'}
 let hp=null,drag=null,tl0='dist'; // hp：選んだ点 {r:輪の番号, i}、drag：動かしている点
 const rings=m=>m.k==='sum'?[]:[m.p,...(m.h||[])],rmin=m=>m.k==='area'?3:2;
-const mids=m=>m.k==='dist'?[]:rings(m).flatMap((R,r)=>R.map((a,i)=>[a,R[(i+1)%R.length],r,i]).slice(0,m.k==='area'?undefined:-1)).map(([a,b,r,i])=>({r,i,mid:1,x:(sx(a[0])+sx(b[0]))/2,y:(sy(a[1])+sy(b[1]))/2,d:Math.hypot(sx(a[0])-sx(b[0]),sy(a[1])-sy(b[1]))})).filter(q=>q.d>=70);
+const mids=m=>m.k==='dist'?[]:rings(m).flatMap((R,r)=>R.map((a,i)=>[a,R[(i+1)%R.length],r,i]).slice(0,m.k==='area'?undefined:-1)).filter(([a,b])=>!a[2]&&!b[2]).map(([a,b,r,i])=>({r,i,mid:1,x:(sx(a[0])+sx(b[0]))/2,y:(sy(a[1])+sy(b[1]))/2,d:Math.hypot(sx(a[0])-sx(b[0]),sy(a[1])-sy(b[1]))})).filter(q=>q.d>=70);
 function grips(x){const m=ms[sel];if(!m)return;x.lineWidth=2;x.setLineDash([5,4]);x.strokeStyle='#0b63c9';(m.h||[]).forEach(R=>{x.beginPath();R.forEach((p,i)=>i?x.lineTo(sx(p[0]),sy(p[1])):x.moveTo(sx(p[0]),sy(p[1])));x.closePath();x.stroke()});x.setLineDash([]);
   if(!drag)for(const q of mids(m)){x.beginPath();x.arc(q.x,q.y,8,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=1.5;x.strokeStyle='#0b63c9';x.stroke();x.beginPath();x.moveTo(q.x-4,q.y);x.lineTo(q.x+4,q.y);x.moveTo(q.x,q.y-4);x.lineTo(q.x,q.y+4);x.stroke()}
-  rings(m).forEach((R,r)=>R.forEach((p,i)=>{if(drag&&drag.r===r&&drag.i===i)return;const on=hp&&hp.r===r&&hp.i===i;x.beginPath();x.arc(sx(p[0]),sy(p[1]),on?11:9,0,7);x.fillStyle=on?'#0b63c9':'#fff';x.fill();x.lineWidth=3;x.strokeStyle=on?'#fff':'#0b63c9';x.stroke()}))}
-function grab(px,py,R){const m=ms[sel];if(!m)return null;let b=null,bd=R;rings(m).forEach((q,r)=>q.forEach((p,i)=>{const d=Math.hypot(sx(p[0])-px,sy(p[1])-py);if(d<bd){bd=d;b={r,i}}}));if(b)return b;for(const q of mids(m)){const d=Math.hypot(q.x-px,q.y-py);if(d<bd){bd=d;b={r:q.r,i:q.i,mid:1}}}return b}
+  rings(m).forEach((R,r)=>R.forEach((p,i)=>{if(p[2]===1)return;if(drag&&drag.r===r&&drag.i===i)return;const on=hp&&hp.r===r&&hp.i===i;x.beginPath();x.arc(sx(p[0]),sy(p[1]),on?11:9,0,7);x.fillStyle=on?'#0b63c9':'#fff';x.fill();x.lineWidth=3;x.strokeStyle=on?'#fff':'#0b63c9';x.stroke()}))}
+function grab(px,py,R){const m=ms[sel];if(!m)return null;let b=null,bd=R;rings(m).forEach((q,r)=>q.forEach((p,i)=>{if(p[2]===1)return;const d=Math.hypot(sx(p[0])-px,sy(p[1])-py);if(d<bd){bd=d;b={r,i}}}));if(b)return b;for(const q of mids(m)){const d=Math.hypot(q.x-px,q.y-py);if(d<bd){bd=d;b={r:q.r,i:q.i,mid:1}}}return b}
 function dragTo(p,x,y){const m=ms[sel];if(!drag){push();const g=p.g,R=rings(m)[g.r];let i=g.i;if(g.mid){const a=R[i],b=R[(i+1)%R.length];R.splice(++i,0,[(a[0]+b[0])/2,(a[1]+b[1])/2])}drag={r:g.r,i,o:[...R[i]]};hp=null}
-  hset(sx(drag.o[0])+x-p.x0,sy(drag.o[1])+y-p.y0,p.t!=='mouse');rings(m)[drag.r][drag.i]=ortho()?orth(drag.o,hov.s):[hov.s.x,hov.s.y];over()}
+  hset(sx(drag.o[0])+x-p.x0,sy(drag.o[1])+y-p.y0,p.t!=='mouse');const to=ortho()?orth(drag.o,hov.s):[hov.s.x,hov.s.y],R=rings(m)[drag.r];R[drag.i]=drag.o[2]?[to[0],to[1],drag.o[2]]:to;reArc(R);over()}
 const cross=(R,cl)=>{const n=R.length,e=cl?n:n-1,o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));for(let i=0;i<e;i++)for(let j=i+2;j<e;j++){if(cl&&i===0&&j===n-1)continue;const a=R[i],b=R[(i+1)%n],c=R[j],d=R[(j+1)%n];if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return true}return false};
 function drop(ok){if(!drag)return;const m=ms[sel],R=rings(m)[drag.r],{r,i}=drag,q=R[i];drag=null;hov=null;
   if(!ok){rest(hist.pop());return}
-  const n=R.length,cl=m.k==='area',near=[i-1,i+1].map(j=>cl?(j+n)%n:j).some(j=>R[j]&&Math.hypot(R[j][0]-q[0],R[j][1]-q[1])*V.k<1);
-  if(near){if(n>rmin(m))R.splice(i,1);else{rest(hist.pop());return toast('となりの点と重なるので、元に戻しました')}}
+  const n=R.length,cl=m.k==='area',near=!q[2]&&[i-1,i+1].map(j=>cl?(j+n)%n:j).some(j=>R[j]&&!R[j][2]&&Math.hypot(R[j][0]-q[0],R[j][1]-q[1])*V.k<1);
+  if(near){const arcs=R.some(p=>p[2]);if(n>rmin(m)&&!arcs)R.splice(i,1);else{rest(hist.pop());return toast('となりの点と重なるので、元に戻しました')}}
   else hp={r,i};ui();save();if(cl&&cross(R,1))toast('線が交差しています。面積が正しく出ないので、点を直してください',4500)}
 // 点をタップ＝選ぶ、引いた所の中＝その引いた所、ほかの計測＝直す相手を替える
 function editTap(px,py){const X=wx(px),Y=wy(py),c=ms[sel],hi=(c?.h||[]).findIndex(q=>inP(q,X,Y));if(hi>=0){hp={r:hi+1,i:0};ui();return}
@@ -282,7 +300,9 @@ function editTap(px,py){const X=wx(px),Y=wy(py),c=ms[sel],hi=(c?.h||[]).findInde
 function editOn(){if(!ms.length)return;tl0=/dist|chain|area/.test(tool)?tool:'dist';if(ms[sel]?.k==='sum')sel=-1;tool='edit';cur=[];hov=hp=null;shut();ui();if(sel<0)toast('直したい面積の中をタップしてください')}
 function cutOn(){if(!/area|sum/.test(ms[sel]?.k))return;tl0='area';tool='hole';cur=[];hov=hp=null;shut();ui()}
 function modeOff(){tool=tl0;cur=[];hov=hp=null;ui()}
-function delPt(){const m=ms[sel],R=m&&hp&&rings(m)[hp.r];if(!R||R.length<=rmin(m))return;push();R.splice(hp.i,1);hp=null;ui();save();if(m.k==='area'&&cross(R,1))toast('線が交差しています。面積が正しく出ないので、点を直してください',4500)}
+function delPt(){const m=ms[sel],R=m&&hp&&rings(m)[hp.r];if(!R||R.length<=rmin(m))return;push();const n=R.length,J=i=>(i%n+n)%n,del=new Set([hp.i]); // 円弧の端や途中の点を消すと、その円弧は直線になる
+  for(const d of[-1,1])for(let i=J(hp.i+d);R[i][2]===1||R[hp.i][2]!==2&&R[i][2];i=J(i+d))del.add(i);
+  const left=R.filter((p,i)=>!del.has(i));if(left.length<rmin(m)){hist.pop();return toast('点が足りなくなるため、消せません')}R.splice(0,n,...left);hp=null;ui();save();if(m.k==='area'&&cross(R,1))toast('線が交差しています。面積が正しく出ないので、点を直してください',4500)}
 function delCut(){const m=ms[sel];if(!m||!hp?.r)return;push();m.h.splice(hp.r-1,1);if(!m.h.length)delete m.h;hp=null;ui();save();toast('差し引きをやめました')}
 // 囲んだ所を面積から引く。結合した面積なら、かかっている面積すべてから引く
 function cut(c){const t=ms[sel],o=c[0],mv=q=>q.map(p=>[p[0]-o[0],p[1]-o[1]]),T=(t.k==='sum'?mem(t):[t]).filter(m=>{try{return polygonClipping.intersection([mv(m.p)],[mv(c)]).reduce((s,g)=>s+area(g[0])-g.slice(1).reduce((s,h)=>s+area(h),0),0)>area(c)*1e-6}catch(e){return false}}),A=()=>t.k==='sum'?val(t).A:aN(t),a=A();cur=[];
@@ -348,7 +368,8 @@ function levelBy(a,b){let t=Math.atan2(b[1]-a[1],b[0]-a[0]);t-=Math.round(t/(Mat
 // 図面を回し、測った点や壁芯も同じだけ回す。縮尺は変わらない
 async function level(rot){const N0=D,d=doc,me=++ldn;if(Math.abs(rot)<2e-4)rot=0;ocrJob?.stop?.();ocrJob=null;toast('傾きを補正しています…',60000);
   try{const N=await P.page(d.page,rot),f=await N.full(hids(N,d));if(me!==ldn)return;const t=rot-(N0.rot||0),c=Math.cos(t),n=Math.sin(t),m=p=>{const x=p[0]-N0.w/2,y=p[1]+N0.h/2;return[x*c-y*n+N.w/2,x*n+y*c-N.h/2]};
-    d.ms=ms.map(z=>z.p?{...z,p:z.p.map(m),...(z.h?{h:z.h.map(q=>q.map(m))}:{})}:z);d.wl=wl?{...wl,L:wl.L.map(l=>({...l,a:m(l.a),b:m(l.b)}))}:null;d.view=null;d.rot=rot;d.tl=1;d.ta=0;d.hid=[...hid];if(d.og?.lv!==2)delete d.og;uc.clear();lev=null;
+    const mk=q=>q[2]?[...m(q),q[2]]:m(q);
+    d.ms=ms.map(z=>z.p?{...z,p:z.p.map(mk),...(z.h?{h:z.h.map(q=>q.map(mk))}:{})}:z);d.wl=wl?{...wl,L:wl.L.map(l=>({...l,a:m(l.a),b:m(l.b)}))}:null;d.view=null;d.rot=rot;d.tl=1;d.ta=0;d.hid=[...hid];if(d.og?.lv!==2)delete d.og;uc.clear();lev=null;
     show(N,d,f);save();const s=rot?`傾きを ${deg(rot)} 補正しました`:'傾き補正を取り消しました';if(!ocrJob&&tool!=='cal')toast(s+(doc.factor?`。縮尺は ${fr(doc.factor)} です`:''),4500)}
   catch(e){console.error(e);$('toast').hidden=true;msg('傾きを補正できませんでした。')}}
 function levBar(){$('lev').hidden=!lev;if(!lev)return;const k=lev.ask,t=lev.a&&Math.abs(lev.a)>1e-3;$('lev').classList.toggle('ask',!!k);
@@ -427,7 +448,7 @@ TJ.forEach((t,i)=>$('tj'+i).onchange=()=>{opt.tj=i;opt.au=2;ls.set('opt',opt);ui
 const rmsg=()=>toast(!opt.round?'測ったままの寸法を表示します':D?.pdf&&!doc.factor?'縮尺を決めると、四捨五入した寸法で表示します':`寸法を${opt.ru||10}mm単位に四捨五入して表示します`);$('tround').onclick=()=>{sw('round');rmsg()};
 for(const n of[10,5])$('ru'+n).onchange=()=>{opt.ru=n;opt.round=true;ls.set('opt',opt);ui();draw();rmsg()};
 for(const[k,i]of[['d','kd'],['t','kt'],['f','kf'],['m','km']])$(i).onchange=()=>sw(k);
-$('undo').onclick=undo;$('redo').onclick=redo;$('done').onclick=()=>{gone();finish()};$('cancel').onclick=()=>{gone();cancel()};$('back').onclick=()=>{if(cur.length<2)gone();push();cur.pop();ui()};
+$('undo').onclick=undo;$('redo').onclick=redo;$('done').onclick=()=>{gone();finish()};$('cancel').onclick=()=>{gone();cancel()};$('back').onclick=()=>{if(cur.length<2&&!ra)gone();push();if(ra)ra=ra.m?{m:null}:null;else{cur.pop();while(cur.at(-1)?.[2])cur.pop()}ui();over()};$('rbtn').onclick=()=>{ra=ra?null:{m:null};ui();over()};
 $('zin').onclick=()=>{if(D){zoom(1.5);save()}};$('zout').onclick=()=>{if(D){zoom(1/1.5);save()}};$('zfit').onclick=()=>{if(D){fit(D.box,.03);draw();save()}};
 for(const b of document.querySelectorAll('.hlp'))b.onclick=()=>{shut('phelp');$('phelp').hidden=false;$('phelp').scrollTop=0;$('hx').focus({preventScroll:true})};$('hx').onclick=()=>shut();
 // ポップアップの外をタップしたら、閉じるだけにする（点は打たない）。上のバーのボタンはそのまま効く。
