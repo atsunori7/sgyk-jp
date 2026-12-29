@@ -195,8 +195,14 @@ function over(){xo.setTransform(R,0,0,R,0,0);xo.clearRect(0,0,W,H);if(!D)return;
   if(hov&&(!pick()||drag)){const s=hov.s,X=sx(s.x),Y=sy(s.y);
     if(ortho()&&cur.length&&!s.close&&!ra){const q=orth(cur.at(-1),s);xo.setLineDash([4,4]);xo.lineWidth=1.5;xo.strokeStyle='#0b63c9';xo.beginPath();xo.moveTo(X,Y);xo.lineTo(sx(q[0]),sy(q[1]));xo.stroke();xo.setLineDash([])}
     glyph(xo,s,X,Y);if(hov.touch)loupe(X,Y,s)}
+  rHint();
   hits=H1;
   read()}
+// R指定中は、次にどこをタップするかをポインタのそばに出す（指で触る時は最後の点のそば）
+function rHint(){if(!ra||!ar()||!cur.length||drag)return;const t=ra.m?'曲線の終わりの点をタップ':'曲線の途中の点をタップ';xo.save();xo.font='700 14px '+FONT;xo.textAlign='left';xo.textBaseline='middle';
+  const w=xo.measureText(t).width+20,h=30;let x,y;if(hov&&!hov.touch){x=hov.px+18;y=hov.py+20;if(x+w>W-6)x=hov.px-w-18;if(y+h>H-6)y=hov.py-h-20}else{const p=ra.m||cur.at(-1);x=sx(p[0])-w/2;y=sy(p[1])+22;if(y+h>H-6)y=sy(p[1])-h-22}
+  x=Math.max(6,Math.min(W-w-6,x));y=Math.max(6,Math.min(H-h-6,y));const z=$('zoom').getBoundingClientRect(),c=xo.canvas.getBoundingClientRect();if(z.width&&x+w>z.left-c.left-6&&y+h>z.top-c.top-6)x=Math.max(6,z.left-c.left-w-6); // 拡大ボタンに重ねない
+  xo.fillStyle='#0b63c9';xo.beginPath();xo.roundRect?xo.roundRect(x,y,w,h,6):xo.rect(x,y,w,h);xo.fill();xo.fillStyle='#fff';xo.fillText(t,x+10,y+h/2+1);xo.restore()}
 function loupe(X,Y,s){const r=Math.min(74,W*.2),z=2.5;let cx=hov.px,cy=hov.py-r-58;if(cy<r+6){cy=Math.max(r+6,hov.py);cx=hov.px<W/2?hov.px+r+64:hov.px-r-64}cx=Math.min(W-r-6,Math.max(r+6,cx));
   xo.save();xo.beginPath();xo.arc(cx,cy,r,0,7);xo.clip();xo.translate(cx-r,cy-r);const o=V;V={k:o.k*z,x:wx(X)-r/o.k/z,y:wy(Y)+r/o.k/z};scene(xo,V,2*r,2*r,1);marks(xo);glyph(xo,s,r,r);V=o;xo.restore();
   xo.beginPath();xo.arc(cx,cy,r,0,7);xo.lineWidth=3;xo.strokeStyle='#15191b';xo.stroke();if(s.k){xo.font='700 13px '+FONT;const w=xo.measureText(s.k).width+16;xo.fillStyle='#0b63c9';xo.fillRect(cx-w/2,cy+r-24,w,20);xo.fillStyle='#fff';xo.textAlign='center';xo.textBaseline='middle';xo.fillText(s.k,cx,cy+r-13.500)}}
